@@ -67,9 +67,7 @@
     opts = Object.assign({ step: true }, opts);
     data = newData;
     const text = F.serialize(data, header);
-    const top = code.scrollTop;
-    code.value = text;
-    code.scrollTop = top;
+    setCode(text);
     showError(null);
     if (opts.send !== false) sendData();
     if (opts.goto != null) post({ type: "goto", hash: opts.goto });
@@ -109,7 +107,7 @@
     pending = null;
     updateUndo();
   }
-  function restore(text) { code.value = text; applyCode(text, false); updateUndo(); }
+  function restore(text) { setCode(text); applyCode(text, false); updateUndo(); }
   function undo() { flush(); if (past.length < 2) return; future.push(past.pop()); restore(past[past.length - 1]); }
   function redo() { flush(); if (!future.length) return; const t = future.pop(); past.push(t); restore(t); }
   function updateUndo() { $("#undo").disabled = past.length < 2 && pending == null; $("#redo").disabled = !future.length; }
@@ -173,7 +171,7 @@
   }
 
   function start(text) {
-    code.value = text;
+    setCode(text);
     past.length = 0; future.length = 0; pending = null;
     past.push(text);
     applyCode(text, false);
@@ -201,14 +199,20 @@
     if (fresh == null) return toast("Couldn't load the live file.");
     liveCode = fresh;
     hideBanner();
-    code.value = fresh;
+    setCode(fresh);
     applyCode(fresh);
     toast("Loaded the live file.");
   }
 
   /* ---------- code pane ---------- */
+  // Colour coding: a highlighted copy of the code sits under the see-through textarea.
+  function setCode(text) { code.value = text; paint(); }
+  // The extra "\n " keeps the copy as tall as the textarea when the code ends in a new line.
+  function paint() { $("#code-hl").innerHTML = F.highlight(code.value) + "\n "; }
+
   let typeTimer = null;
   code.addEventListener("input", () => {
+    paint();
     clearTimeout(typeTimer);
     typeTimer = setTimeout(() => applyCode(code.value), 300);
   });
@@ -259,7 +263,7 @@
     const f = e.target.files[0]; e.target.value = "";
     if (!f) return;
     const text = await f.text();
-    code.value = text;
+    setCode(text);
     if (applyCode(text)) toast(`Opened ${f.name}.`);
   });
   $("#reset").addEventListener("click", resetToLive);

@@ -146,7 +146,28 @@
     return p;
   }
 
-  const api = { serialize, parse, header, problems, placeholders, template, BLOCK_TYPES, DEFAULT_HEADER };
+  // Colour coding for the code pane: returns HTML with <span class="hl-..."> around each token.
+  // Unfinished strings and comments (mid-typing) are simply left uncoloured.
+  const TOKENS = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|\b(window|true|false|null|undefined)\b|([A-Za-z_$][\w$]*)(?=\s*:)|(\b\d+(?:\.\d+)?\b)|([{}[\](),;=+])/g;
+  const escHtml = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function highlight(text) {
+    let out = "", last = 0, m;
+    TOKENS.lastIndex = 0;
+    while ((m = TOKENS.exec(text))) {
+      out += escHtml(text.slice(last, m.index));
+      const t = escHtml(m[0]);
+      if (m[1]) out += `<span class="hl-comment">${t}</span>`;
+      else if (m[2]) out += `<span class="hl-string">${t.replace(/\[[^\[\]\n]{2,}\]/g, "<mark>$&</mark>")}</span>`;
+      else if (m[3]) out += `<span class="hl-keyword">${t}</span>`;
+      else if (m[4]) out += `<span class="hl-key">${t}</span>`;
+      else if (m[5]) out += `<span class="hl-number">${t}</span>`;
+      else out += `<span class="hl-punct">${t}</span>`;
+      last = TOKENS.lastIndex;
+    }
+    return out + escHtml(text.slice(last));
+  }
+
+  const api = { serialize, parse, header, problems, placeholders, template, highlight, BLOCK_TYPES, DEFAULT_HEADER };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PortfolioFormat = api;
 })(this);

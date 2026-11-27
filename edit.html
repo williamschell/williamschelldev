@@ -59,7 +59,12 @@
   <main class="split" id="split" data-view="split">
     <section class="pane code-pane">
       <div class="pane-head"><span>js/projects.js <span class="muted">(paste or type here)</span></span><span id="problems"></span></div>
-      <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <div class="code-wrap" id="code-wrap">
+        <div class="code-stack">
+          <pre id="code-hl" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        </div>
+      </div>
       <div id="error" hidden></div>
     </section>
     <div class="divider" id="divider" title="Drag to resize"></div>

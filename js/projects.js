@@ -315,6 +315,39 @@ window.PROJECTS = [
 
 window.SOFTWARE = [
   {
+    slug: "Portfolio Editor",
+    title: "Portfolio Editor",
+    summary: "Edit this website like a Word doc, with a live side-by-side preview.",
+    teamSize: "Solo",
+    roles: "Design, Programming",
+    dates: "November 2026",
+    cover: "images/portfolio-editor/cover.png",
+    hoverCover: "images/portfolio-editor/editing.png",
+    tech: "JavaScript, HTML, CSS",
+    links: [{ label: "Open the editor", url: "edit.html" }],
+    blocks: [
+      { type: "heading", text: "Overview" },
+      { type: "text", text: "This website has no build step and no database: every project lives in one JavaScript file. That kept the site simple to host, but editing meant hunting through a long file of code for the right sentence.\n\nThe Portfolio Editor puts that file on the left and the real site on the right, showing your draft as you type. Click any text on the page and type over it like a Word doc, move or delete sections, add images and videos, and start new projects from a template. When it's ready, one button hands the finished file to GitHub to publish." },
+      { type: "image", src: "images/portfolio-editor/cover.png", caption: "The colour-coded file on the left, and the real site showing the draft on the right." },
+      { type: "heading", text: "Achievements" },
+      { type: "list", items: [
+        "Built two-way editing: typing on the page rewrites the code, and typing in the code redraws the page.",
+        "Made it safe to host publicly with no server or password: the editor can only change a draft in your own browser, and publishing needs a GitHub login.",
+        "Kept the original site renderer, so the preview is exactly what visitors will see, at desktop, tablet and phone widths.",
+        "Wrote a file writer that turns the edited data back into readable code in the same style as the hand-written file.",
+        "[Add a result: how much faster editing your portfolio got, or how many pages you've edited with it.]"
+      ] },
+      { type: "heading", text: "Design Process" },
+      { type: "subheading", text: "Safe Without a Server" },
+      { type: "text", text: "A password or secret link would only hide the editor, and a page on a static site can't change the site anyway. So the editor never tries to. Your draft lives only in your browser and saves itself as you go. Publish copies the file and opens GitHub's own editor for it, so GitHub's login is the only lock that matters. Anyone else who finds the editor just gets a throwaway copy." },
+      { type: "subheading", text: "Click to Edit" },
+      { type: "text", text: "The preview is the real site running the real renderer, with the draft swapped in. In edit mode, each piece of text is tied back to its place in the data, so typing in a paragraph, bullet or caption changes exactly that value. Enter starts a new paragraph or bullet, pasted text is stripped of formatting, and empty fields show faint hints of what goes there." },
+      { type: "image", src: "images/portfolio-editor/editing.png", caption: "Hovering a section shows buttons to move it, delete it or add a block below it." },
+      { type: "subheading", text: "Keeping Code and Page in Sync" },
+      { type: "text", text: "The page and the code are two views of the same data. Edits made in the code are run and sent to the page, and a mistake shows an error while the page keeps the last version that worked. Edits made on the page are written back out as tidy code that keeps the file's top comment, and Undo steps back through both kinds of change. The code is colour-coded, with unfinished placeholder text in square brackets highlighted so nothing gets published by accident." }
+    ]
+  },
+  {
     slug: "Splotchle",
     title: "Splotchle",
     summary: "A daily drawing challenge.",

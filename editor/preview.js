@@ -109,11 +109,11 @@
   }
 
   const META = [
-    ["summary", "Card summary: ", "one line for the card (optional)"],
-    ["teamSize", "Team Size: ", "Solo"],
-    ["roles", "Roles: ", "Game Design, Programming"],
-    ["engine", "Engine: ", "Godot 4"],
-    ["tech", "Built with: ", "JavaScript, Supabase"],
+    ["summary", "Card summary: ", "optional, one line for the card"],
+    ["teamSize", "Team Size: ", "e.g. Solo"],
+    ["roles", "Roles: ", "e.g. Game Design, Programming"],
+    ["engine", "Engine: ", "e.g. Godot 4"],
+    ["tech", "Built with: ", "optional, e.g. JavaScript"],
     ["dates", "", "Dates, e.g. July 2026"]
   ];
 

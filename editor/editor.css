@@ -61,11 +61,28 @@ select { max-width: 220px; }
 #problems { text-align: right; }
 #problems .warn { color: #a15c00; cursor: help; }
 
-#code {
-  flex: 1; resize: none; border: 0; outline: 0; padding: 12px 14px; background: #fff; color: #222;
-  font: 12.5px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; tab-size: 2;
-  white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto;
+/* The coloured copy (#code-hl) and the see-through textarea (#code) share one grid cell
+   and identical text settings, so every character lines up. The wrapper does the scrolling. */
+.code-wrap { flex: 1; min-height: 0; overflow: auto; background: #fff; }
+.code-stack { display: grid; min-height: 100%; }
+.code-stack > * {
+  grid-area: 1 / 1; margin: 0; padding: 12px 14px; border: 0; min-width: 0;
+  font: 12.5px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0; tab-size: 2;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal;
 }
+#code-hl { color: #24292f; pointer-events: none; }
+#code {
+  resize: none; outline: 0; overflow: hidden; background: transparent;
+  color: transparent; caret-color: #1a1a1a; -webkit-text-fill-color: transparent;
+}
+#code::selection { background: rgba(47, 111, 237, .25); }
+.hl-comment { color: #8a8f98; }
+.hl-string { color: #0a7d4f; }
+.hl-key { color: #7b3fbf; }
+.hl-keyword { color: #c2410c; }
+.hl-number { color: #b45309; }
+.hl-punct { color: #9aa0a6; }
+#code-hl mark { background: #fff0a3; color: inherit; border-radius: 2px; }
 #error {
   padding: 8px 12px; font-size: 12.5px; white-space: pre-wrap;
   background: #fde8e8; color: #8a1c1c; border-top: 1px solid #f3c2c2;

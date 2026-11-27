@@ -7,7 +7,7 @@
 
 .ed-editing .project-meta > div { margin: 3px 0; }
 .ed-meta-row.ed-empty { opacity: .55; }
-.ed-meta-row .ed-field { display: inline-block; min-width: 4ch; }
+.ed-meta-row .ed-field { display: inline-block; min-width: 1ch; }
 .ed-editing .project-links .btn { cursor: text; }
 .ed-editing .block-video.file figcaption, .ed-editing .block-image figcaption { min-height: 1.4em; }
 
