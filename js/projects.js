@@ -381,6 +381,7 @@ window.SOFTWARE = [
     blocks: [
       { type: "heading", text: "Overview" },
       { type: "text", text: "Splotchle is a daily drawing challenge. Everyone gets the same weird blob each day. Draw whatever you see in it, post it to the public gallery, and like what other people came up with. Free play offers endless new blobs, and those drawings can be shared in their own Unlimiteds gallery." },
+      { type: "image", src: "images/splotchle/draw.png", caption: "The drawing studio with today's blob: brushes, fill and eraser along the bottom, and rotate, size and blob style on the right." },
       { type: "heading", text: "Achievements" },
       { type: "list", items: [
         "Generated a new blob every day entirely in the browser, identical for every player, with no server involved.",
@@ -394,8 +395,11 @@ window.SOFTWARE = [
       { type: "text", text: "Each blob is generated from a seed using metaballs, noise and marching squares, then smoothed into curves. The same seed always gives the same shape, so the daily blob is just the date turned into a seed, and a blob can be shared as a link." },
       { type: "subheading", text: "One Blob for Everyone" },
       { type: "text", text: "Like Wordle, everyone gets the same challenge each day, which is what makes the gallery interesting: you see how differently people read the same shape. Gallery cards show each drawing side by side with its blob, and the app tracks your daily streak." },
+      { type: "image", src: "images/splotchle/all-time.png", caption: "The All-Time gallery: every drawing beside the blob it started from." },
       { type: "subheading", text: "Galleries and Safety" },
-      { type: "text", text: "Posting uses anonymous accounts, so there's no sign-up. Every rule about who can post, like or report is enforced by the database itself, and drawing, saving and streaks all keep working offline." }
+      { type: "text", text: "Posting uses anonymous accounts, so there's no sign-up. Every rule about who can post, like or report is enforced by the database itself, and drawing, saving and streaks all keep working offline." },
+      { type: "image", src: "images/splotchle/unlimiteds.png", caption: "Unlimiteds: free play drawings, each on its own blob." },
+      { type: "image", src: "images/splotchle/mine.png", caption: "Mine: your own drawings and streak, saved on your device." }
     ]
   },
   {
