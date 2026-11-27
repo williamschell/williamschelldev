@@ -32,6 +32,7 @@
      { type: "text",       text: "A paragraph. Blank lines start new paragraphs." }
      { type: "list",       items: ["A bullet point", "Another bullet point"] }
      { type: "image",      src: "images/slug/shot.png", caption: "optional" }
+                         // (optional: width: 360 shows a tall or small image at that size, centered)
      { type: "gallery",    images: ["images/slug/a.png", "images/slug/b.png"] }
      { type: "video",      youtube: "dQw4w9WgXcQ" }      // just the YouTube video ID
      { type: "video",      src: "images/slug/trailer.mp4" } // or a self-hosted file
@@ -489,6 +490,7 @@ window.SOFTWARE = [
     blocks: [
       { type: "heading", text: "Overview" },
       { type: "text", text: "Spinner links decision wheels into chains, so a series of spins can generate anything. It starts with a sample chain that generates a character for Deadlock, and you can build your own wheels and sort them into folders." },
+      { type: "image", src: "images/spinner/wheel.png", caption: "The sample Deadlock chain: wheels and folders on the left, and the editor on the right, where each entry can branch to its own next wheel." },
       { type: "heading", text: "Achievements" },
       { type: "list", items: [
         "Designed a branching chain system where any single result can change which wheel comes next.",
@@ -500,7 +502,11 @@ window.SOFTWARE = [
       { type: "subheading", text: "Chains and Branches" },
       { type: "text", text: "Each wheel can lead to a default next wheel, and any single entry can branch somewhere else, so one result can change what gets asked next. Branched wheels was an idea of mine so that there could be further elaboration on certain results. Let's say, for example, in regards to character concepts, when animal is rolled, what kind of animal can then be further elaborated" },
       { type: "subheading", text: "Seeing the Whole Chain" },
-      { type: "text", text: "Branches get hard to follow quickly, so a chain map shows how the wheels connect. Just a small little extra feature I added so visualization could be easy when creating." }
+      { type: "text", text: "Branches get hard to follow quickly, so a chain map shows how the wheels connect. Just a small little extra feature I added so visualization could be easy when creating." },
+      { type: "image", src: "images/spinner/chain-map.png", caption: "The chain map. Solid arrows are a wheel's default next wheel, and dashed arrows are branches for specific entries." },
+      { type: "subheading", text: "Themes and Settings" },
+      { type: "text", text: "Spinner comes in four color themes: Maroon and white, Blue and white, Cutesy pink, and Sketchpad. You can turn the tick sound and auto-spin on or off and pick how long a spin lasts. Everything is stored in the browser, with backup export and import to keep it safe or move it to another device." },
+      { type: "image", src: "images/spinner/settings.png", width: 360 }
     ]
   }
 ];
