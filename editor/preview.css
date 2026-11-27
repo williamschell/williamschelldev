@@ -1,0 +1,44 @@
+/* Click-to-edit styles, only used inside the editor's preview (preview.html). */
+.ed-editing .ed-field { border-radius: 3px; outline: 1.5px dashed transparent; outline-offset: 5px; cursor: text; transition: outline-color .15s; }
+.ed-editing .ed-field:hover { outline-color: #cfcfcf; }
+.ed-editing .ed-field:focus { outline: 2px solid #2f6fed; outline-offset: 5px; }
+.ed-editing [data-ph]:empty::before { content: attr(data-ph); color: #b3b3b3; pointer-events: none; }
+.ed-editing .ed-rich:empty::before { content: "Type here"; color: #b3b3b3; }
+
+.ed-editing .project-meta > div { margin: 3px 0; }
+.ed-meta-row.ed-empty { opacity: .55; }
+.ed-meta-row .ed-field { display: inline-block; min-width: 4ch; }
+.ed-editing .project-links .btn { cursor: text; }
+.ed-editing .block-video.file figcaption, .ed-editing .block-image figcaption { min-height: 1.4em; }
+
+.ed-cur { background: #f6f7f9; box-shadow: 0 0 0 14px #f6f7f9; border-radius: 2px; }
+
+.ed-tools {
+  position: absolute; z-index: 50; display: none; gap: 2px; padding: 3px;
+  background: #1a1a1a; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+}
+.ed-tools button, .ed-menu button {
+  font: 500 12.5px/1 var(--font); color: #fff; background: none; border: 0;
+  padding: 7px 9px; border-radius: 5px; cursor: pointer; white-space: nowrap;
+}
+.ed-tools button:hover { background: #3a3a3a; }
+.ed-tools button[hidden] { display: none; }
+
+.ed-menu {
+  position: absolute; z-index: 60; display: none; flex-direction: column; min-width: 200px; padding: 4px;
+  background: #fff; border: 1px solid #e3e3e3; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+.ed-menu button { color: var(--text); text-align: left; padding: 9px 10px; }
+.ed-menu button:hover { background: #f2f2f2; }
+
+.ed-addend { max-width: 720px; margin: 0 auto 40px; }
+.ed-addend button {
+  width: 100%; padding: 14px; border: 1.5px dashed #d0d0d0; border-radius: 8px;
+  background: none; color: #777; font: 500 14px var(--font); cursor: pointer;
+}
+.ed-addend button:hover { border-color: #999; color: var(--text); }
+
+.ed-note {
+  max-width: 720px; margin: 0 auto 24px; padding: 10px 14px; text-align: center; font-size: 14px;
+  background: #fff5d6; border: 1px solid #f0dc9a; border-radius: 6px; color: #6b5300;
+}

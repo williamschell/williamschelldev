@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Portfolio Editor</title>
+  <!-- Edits a draft of js/projects.js in this browser only. Nothing here can change
+       the live site: publishing means saving the file on GitHub, which needs your login. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="editor/editor.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">Portfolio Editor <span id="state" class="chip"></span></div>
+
+    <div class="group">
+      <button id="undo" title="Undo">&#8630; Undo</button>
+      <button id="redo" title="Redo">&#8631; Redo</button>
+    </div>
+
+    <div class="group">
+      <select id="page" title="Show a page"></select>
+      <button id="details" title="Title, roles, dates, cover image, buttons, hide or delete">Project details</button>
+      <button id="new-game">+ Game</button>
+      <button id="new-software">+ Software</button>
+      <button id="site-settings" title="Your name, About Me text, email, CV and social links">About &amp; links</button>
+    </div>
+
+    <div class="group">
+      <label class="toggle" title="Click text in the page to change it"><input type="checkbox" id="editmode" checked> Click to edit</label>
+      <div class="seg" id="view">
+        <button data-view="split" class="on">Split</button>
+        <button data-view="preview">Page</button>
+        <button data-view="code">Code</button>
+      </div>
+      <div class="seg" id="width">
+        <button data-w="" class="on">Desktop</button>
+        <button data-w="820">Tablet</button>
+        <button data-w="390">Phone</button>
+      </div>
+    </div>
+
+    <span class="spacer"></span>
+
+    <div class="group">
+      <button id="open" title="Load a projects.js file from your computer">Open file&hellip;</button>
+      <input type="file" id="file" accept=".js,text/javascript" hidden>
+      <button id="reset" title="Throw away this draft and start from the file on the live site">Load live file</button>
+      <button id="download">Download</button>
+      <button id="publish" class="primary">Publish&hellip;</button>
+    </div>
+  </header>
+
+  <div id="banner" hidden><span id="banner-text"></span><button id="banner-btn"></button><button id="banner-close" class="linkish">Dismiss</button></div>
+
+  <main class="split" id="split" data-view="split">
+    <section class="pane code-pane">
+      <div class="pane-head"><span>js/projects.js <span class="muted">(paste or type here)</span></span><span id="problems"></span></div>
+      <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <div id="error" hidden></div>
+    </section>
+    <div class="divider" id="divider" title="Drag to resize"></div>
+    <section class="pane preview-pane">
+      <div class="frame-wrap" id="frame-wrap"><iframe id="preview" src="preview.html" title="Preview"></iframe></div>
+    </section>
+  </main>
+
+  <!-- Project details -->
+  <dialog id="dlg-details">
+    <form method="dialog" id="details-form">
+      <div class="dlg-head">
+        <h2>Project details</h2>
+        <p>Everything on the project's card and at the top of its page. Empty fields are left off the site.</p>
+      </div>
+      <div class="dlg-body grid2">
+        <label>Title<input name="title" required></label>
+        <label>Slug <small>web address: williamschell.dev/#slug</small><input name="slug" required></label>
+        <label class="full">Card summary <small>optional, one line</small><input name="summary"></label>
+        <label>Team size<input name="teamSize" placeholder="Solo"></label>
+        <label>Dates<input name="dates" placeholder="July 2026"></label>
+        <label class="full">Roles<input name="roles" placeholder="Game Design, Programming"></label>
+        <label>Engine<input name="engine" placeholder="Godot 4"></label>
+        <label>Built with<input name="tech" placeholder="JavaScript, Supabase"></label>
+        <label>Cover image<input name="cover" placeholder="images/my-game/cover.png"></label>
+        <label>Hover image <small>optional</small><input name="hoverCover"></label>
+        <label class="full">Buttons <small>one per line: Label | link</small><textarea name="links" rows="3" placeholder="Play on itch.io | https://duckzi8.itch.io/my-game"></textarea></label>
+        <label class="check full"><input type="checkbox" name="hidden"> Hidden (keep it off the live site without deleting it)</label>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" data-do="up">Move earlier</button>
+        <button type="button" data-do="down">Move later</button>
+        <button type="button" data-do="delete" class="danger">Delete project</button>
+        <span class="spacer"></span>
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- About & links -->
+  <dialog id="dlg-site">
+    <form method="dialog" id="site-form">
+      <div class="dlg-head"><h2>About &amp; links</h2><p>Your name, the About Me text on the homepage, and the links in the header and footer.</p></div>
+      <div class="dlg-body grid2">
+        <label>Name<input name="name"></label>
+        <label>About heading<input name="aboutTitle" placeholder="About Me"></label>
+        <label class="full">About text<textarea name="about" rows="5"></textarea></label>
+        <label>Email <small>shown in the footer</small><input name="email"></label>
+        <label>CV link <small>empty hides it</small><input name="cv"></label>
+        <label class="full">Social links <small>one per line: type | link. Types with icons: linkedin, youtube, github, itch, email</small><textarea name="socials" rows="5"></textarea></label>
+      </div>
+      <div class="dlg-foot"><span class="spacer"></span><button value="cancel" formnovalidate>Cancel</button><button value="save" class="primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <!-- Publish -->
+  <dialog id="dlg-publish">
+    <div class="dlg-head">
+      <h2>Publish to your site</h2>
+      <p>This editor only changes a draft in this browser. The live site changes when the new file is saved on GitHub, and only your GitHub login can do that.</p>
+    </div>
+    <div class="dlg-body">
+      <ol class="steps">
+        <li><b>Added new images or videos?</b> Upload them into the <code>images</code> folder first: <a id="upload-link" target="_blank" rel="noopener">upload on GitHub &rarr;</a></li>
+        <li><button id="copy-open" class="primary">Copy the file &amp; open GitHub</button><br>In GitHub's editor, select everything (<kbd>Ctrl</kbd>+<kbd>A</kbd>), paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>), then click <b>Commit changes</b>.</li>
+        <li>The site updates about a minute later.</li>
+      </ol>
+      <p class="muted">Or <button id="publish-download" class="linkish">download projects.js</button> and commit it however you usually do.</p>
+    </div>
+    <div class="dlg-foot"><span class="spacer"></span><form method="dialog"><button>Close</button></form></div>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+
+  <script src="editor/format.js"></script>
+  <script src="editor/editor.js"></script>
+</body>
+</html>

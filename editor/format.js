@@ -1,0 +1,152 @@
+/* Reads js/projects.js into plain data and writes it back out in the same
+   style as the hand-written file. Used by the editor (edit.html) and by tests. */
+(function (root) {
+  "use strict";
+
+  const DEFAULT_HEADER =
+    "/* SITE CONTENT: edit it in the browser at edit.html, or by hand. See README.md. */\n\n";
+  const LISTS = ["SITE", "PROJECTS", "SOFTWARE"];
+  const BLOCK_TYPES = ["heading", "subheading", "text", "list", "image", "gallery", "video", "embed"];
+  // Project fields are always written in this order; unknown fields go just before links.
+  const PROJECT_ORDER = ["slug", "title", "summary", "teamSize", "roles", "dates", "cover", "hoverCover",
+    "engine", "tech", "hidden", "links", "blocks"];
+  const ID = /^[A-Za-z_$][\w$]*$/;
+
+  const key = k => (ID.test(k) ? k : JSON.stringify(k));
+  const defined = o => Object.entries(o).filter(([, v]) => v !== undefined);
+  const rank = k => {
+    const i = PROJECT_ORDER.indexOf(k);
+    return i < 0 ? PROJECT_ORDER.indexOf("links") - 0.5 : i;
+  };
+
+  function inline(v) {
+    if (Array.isArray(v)) return v.length ? "[" + v.map(inline).join(", ") + "]" : "[]";
+    if (v && typeof v === "object") {
+      const e = defined(v);
+      return e.length ? "{ " + e.map(([k, x]) => key(k) + ": " + inline(x)).join(", ") + " }" : "{}";
+    }
+    return JSON.stringify(v === undefined ? null : v);
+  }
+
+  function multiArr(arr, ind) {
+    if (!arr.length) return "[]";
+    const i2 = ind + "  ";
+    return "[\n" + arr.map(x => i2 + inline(x)).join(",\n") + "\n" + ind + "]";
+  }
+
+  // One block per line, except lists, which put one bullet per line.
+  function blockLines(arr, ind) {
+    if (!arr.length) return "[]";
+    const i2 = ind + "  ", i3 = i2 + "  ";
+    return "[\n" + arr.map(b => {
+      if (b && b.type === "list" && Array.isArray(b.items) && b.items.length) {
+        const rest = defined(b).filter(([k]) => k !== "items").map(([k, v]) => key(k) + ": " + inline(v));
+        return i2 + "{ " + rest.concat("items: [").join(", ") + "\n" +
+          b.items.map(t => i3 + inline(t)).join(",\n") + "\n" + i2 + "] }";
+      }
+      return i2 + inline(b);
+    }).join(",\n") + "\n" + ind + "]";
+  }
+
+  function obj(o, ind, isProject) {
+    const i2 = ind + "  ";
+    const entries = defined(o);
+    if (isProject) entries.sort((a, b) => rank(a[0]) - rank(b[0]));
+    const lines = entries.map(([k, v]) => {
+      if (k === "blocks" && Array.isArray(v)) return i2 + "blocks: " + blockLines(v, i2);
+      const one = i2 + key(k) + ": " + inline(v);
+      if (Array.isArray(v) && one.length > 100) return i2 + key(k) + ": " + multiArr(v, i2);
+      return one;
+    });
+    return lines.length ? "{\n" + lines.join(",\n") + "\n" + ind + "}" : "{}";
+  }
+
+  function serialize(data, header) {
+    const names = LISTS.filter(n => n in data).concat(Object.keys(data).filter(n => !LISTS.includes(n)));
+    const parts = names.map(n => {
+      const v = data[n];
+      let body;
+      if (Array.isArray(v)) {
+        body = v.length
+          ? "[\n" + v.map(p => "  " + (p && typeof p === "object" && !Array.isArray(p) ? obj(p, "  ", true) : inline(p))).join(",\n") + "\n]"
+          : "[]";
+      } else if (v && typeof v === "object") body = obj(v, "", false);
+      else body = inline(v);
+      return "window." + n + " = " + body + ";";
+    });
+    return (header == null ? DEFAULT_HEADER : header) + parts.join("\n\n") + "\n";
+  }
+
+  // The comment block above the data, kept as-is when the file is rewritten.
+  function header(text) {
+    const m = /^window\./m.exec(text);
+    return m ? text.slice(0, m.index) : DEFAULT_HEADER;
+  }
+
+  // Runs the file with a stand-in `window` and returns the plain data it sets.
+  function parse(text) {
+    const w = {};
+    new Function("window", text)(w);
+    if (!w.SITE || typeof w.SITE !== "object") throw new Error("The file needs a  window.SITE = { ... }  section.");
+    if (!Array.isArray(w.PROJECTS)) throw new Error("The file needs a  window.PROJECTS = [ ... ]  list.");
+    if (w.SOFTWARE == null) w.SOFTWARE = [];
+    if (!Array.isArray(w.SOFTWARE)) throw new Error("window.SOFTWARE has to be a list: [ ... ]");
+    return JSON.parse(JSON.stringify(w));
+  }
+
+  function problems(data) {
+    const out = [], seen = new Set();
+    [["PROJECTS", "Games"], ["SOFTWARE", "Software"]].forEach(([list, label]) => {
+      (data[list] || []).forEach((p, i) => {
+        const name = (p && p.title) || `${label} #${i + 1}`;
+        if (!p || typeof p !== "object") { out.push(`${label} #${i + 1} isn't a project`); return; }
+        if (!p.title) out.push(`${name} has no title`);
+        if (!p.slug) out.push(`${name} has no slug`);
+        else {
+          if (seen.has(p.slug)) out.push(`Two projects use the slug "${p.slug}"`);
+          seen.add(p.slug);
+          if (p.slug === "software") out.push(`"software" can't be a slug (the Software page uses it)`);
+        }
+        (p.blocks || []).forEach((b, j) => {
+          if (!b || !BLOCK_TYPES.includes(b.type)) out.push(`${name}: block ${j + 1} has an unknown type "${b && b.type}"`);
+        });
+      });
+    });
+    return out;
+  }
+
+  // Counts "[like this]" placeholders still waiting for real details.
+  function placeholders(data) {
+    let n = 0;
+    (function walk(v) {
+      if (typeof v === "string") n += (v.match(/\[[^\[\]\n]{2,}\]/g) || []).length;
+      else if (v && typeof v === "object") Object.values(v).forEach(walk);
+    })(data);
+    return n;
+  }
+
+  // A new project laid out like the others: Overview, Achievements, Design Process.
+  function template(list, title, slug) {
+    const p = { slug, title };
+    if (list === "SOFTWARE") p.summary = "[One line for the card.]";
+    p.teamSize = "Solo";
+    p.roles = "[Your roles]";
+    p.dates = "[Month Year]";
+    p.cover = "";
+    p.links = [];
+    p.blocks = [
+      { type: "heading", text: "Overview" },
+      { type: "text", text: "[What it is, how it was made, and who helped.]" },
+      { type: "heading", text: "Achievements" },
+      { type: "list", items: ["[Start with a strong verb, and use a number where you can.]"] },
+      { type: "heading", text: "Design Process" },
+      { type: "subheading", text: "[A system or decision]" },
+      { type: "text", text: "[The problem, what you tried, and what changed.]" }
+    ];
+    return p;
+  }
+
+  const api = { serialize, parse, header, problems, placeholders, template, BLOCK_TYPES, DEFAULT_HEADER };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.PortfolioFormat = api;
+})(this);

@@ -2,6 +2,15 @@
    SITE CONTENT — this is the only file you need to edit.
    ==========================================================================
 
+   EASIEST WAY: open williamschell.dev/edit.html (or edit.html on your computer),
+   click into the page and type, then press Publish. See README.md.
+   (Editing in the page rewrites this file neatly, and that drops any // comments
+   written inside the lists below. This top comment is always kept.)
+
+   SITE: cv is a link to your CV / resume (Google Drive, a PDF in /images, etc.);
+   leave it "" to hide the CV link. Social types with icons: linkedin, youtube,
+   github, itch, email. Anything else shows a generic link icon.
+
    ADDING A NEW PROJECT
    1. Put its images in /images/<slug>/  (e.g. images/my-game/cover.jpg)
    2. Copy one of the project blocks below, paste it where you want it in the

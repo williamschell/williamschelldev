@@ -7,9 +7,27 @@ index.html        page shell (rarely edited)
 css/style.css     all styling; colors and fonts are at the top under :root
 js/projects.js    ← ALL YOUR CONTENT: name, bio, socials, and the game and software lists
 js/site.js        renders the grid and project pages (no need to edit)
+edit.html         the in-browser editor for js/projects.js (see below)
+preview.html      the site with a draft swapped in, shown inside edit.html
+editor/           the editor's own code and styles
 images/           put project images here, one folder per project
 CNAME             tells GitHub Pages to serve this at williamschell.dev
 ```
+
+## Editing in the browser (edit.html)
+
+Open `williamschell.dev/edit.html`, or `edit.html` straight from this folder. It isn't linked from the site.
+
+- **Left:** `js/projects.js` as code. Type or paste into it, and the right side updates as you type.
+- **Right:** the real site showing your draft. With **Click to edit** on, click any text and type, like a Word doc: titles, paragraphs (Enter starts a new one), bullets, captions, and the detail lines under the title. Hover over a block for buttons to move, delete, change its image or video, or add a new block below it.
+- **Project details** covers what isn't text on the page: slug, cover images, button links, order, hiding and deleting. **About & links** covers your name, About Me, email, CV and socials. **+ Game** and **+ Software** start a new project from the usual template.
+- **Tablet** and **Phone** show the page at those widths.
+- Your draft saves itself in this browser as you go, so you can close the tab and come back to it.
+- **Publish** copies the finished file and opens GitHub's editor for `js/projects.js`. Paste over everything and commit, and the site updates about a minute later. Upload any new images to `images/` first.
+
+**Why strangers can't change your site:** the editor only ever changes a draft in the browser it's open in. Someone else who opens `edit.html` just gets their own throwaway copy. The live site is files on GitHub, and only your GitHub login can change them.
+
+Editing inside the page rewrites `js/projects.js` in a tidy, consistent layout. That drops `//` comments written inside the lists (the big comment at the top is always kept). Typing in the code side leaves your formatting exactly as you wrote it.
 
 ## Adding a game
 

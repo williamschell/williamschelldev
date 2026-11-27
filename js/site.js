@@ -1,12 +1,13 @@
 /* Renders the homepage grid and project pages from js/projects.js.
-   You shouldn't need to edit this file to add projects. */
+   You shouldn't need to edit this file to add projects.
+   preview.html (used by the editor at edit.html) swaps in draft data and
+   calls window.SiteRender(true) to redraw without losing the scroll position. */
 (function () {
-  const SITE = window.SITE || {};
-  const visible = list => (list || []).filter(p => !p.hidden);
-  const GAMES = visible(window.PROJECTS);
-  const SOFTWARE = visible(window.SOFTWARE);
   const SOFTWARE_HASH = "software";
   const app = document.getElementById("app");
+  const visible = list => (list || []).filter(p => !p.hidden || window.SHOW_HIDDEN);
+  // Read fresh on every render so the editor's preview can swap the data in place.
+  const site = () => window.SITE || {};
 
   const ICONS = {
     linkedin: '<svg viewBox="0 0 24 24" class="icon"><path d="M5.3 8.6h3v9.9h-3zM6.8 4a1.7 1.7 0 110 3.5 1.7 1.7 0 010-3.5zM10.2 8.6h2.9V10c.4-.8 1.4-1.6 2.9-1.6 3.1 0 3.7 2 3.7 4.7v5.4h-3v-4.8c0-1.2 0-2.6-1.6-2.6s-1.9 1.2-1.9 2.5v4.9h-3z"/></svg>',
@@ -29,17 +30,21 @@
   const img = (src, cls) => `<img class="${cls || ""}" src="${esc(src)}" alt="" loading="lazy">`;
 
   /* ---------- chrome (header / footer) ---------- */
-  function renderChrome() {
+  function fillChrome() {
+    const SITE = site();
     document.querySelector(".logo").textContent = SITE.name || "";
     document.querySelector(".footer-text").textContent = SITE.email || "";
     const cv = document.querySelector(".nav-cv");
-    if (SITE.cv) cv.href = SITE.cv; else cv.remove();
+    cv.hidden = !SITE.cv;
+    if (SITE.cv) cv.href = SITE.cv;
     const socials = (SITE.socials || []).map(s => {
       const ext = !/^mailto:/.test(s.url);
       return `<li><a href="${esc(s.url)}" ${ext ? 'target="_blank" rel="noopener"' : ""} aria-label="${esc(s.label || s.type)}" title="${esc(s.label || s.type)}">${ICONS[s.type] || ICONS.link}</a></li>`;
     }).join("");
     document.querySelectorAll(".social").forEach(ul => ul.innerHTML = socials);
+  }
 
+  function bindChrome() {
     const burger = document.querySelector(".hamburger");
     burger.addEventListener("click", () => {
       const open = document.body.classList.toggle("nav-open");
@@ -55,6 +60,7 @@
 
   /* ---------- project grid (Games and Software share this layout) ---------- */
   function renderGrid(projects, pageTitle) {
+    const SITE = site();
     document.title = pageTitle ? `${pageTitle} — ${SITE.name || ""}` : SITE.name || "Portfolio";
     const covers = projects.map(p => {
       const normal = p.cover ? img(p.cover) : placeholder(p, false);
@@ -101,7 +107,7 @@
   }
 
   function renderProject(p, projects, gridHash) {
-    document.title = `${p.title} — ${SITE.name || ""}`;
+    document.title = `${p.title} — ${site().name || ""}`;
     const i = projects.indexOf(p);
     const prev = projects[(i - 1 + projects.length) % projects.length];
     const next = projects[(i + 1) % projects.length];
@@ -113,6 +119,8 @@
       p.dates && esc(p.dates)
     ].filter(Boolean).map(m => `<div>${m}</div>`).join("");
     const links = (p.links || []).map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("");
+    // data-block = the block's position in p.blocks, so the editor can map the page back to the data.
+    const blocks = (p.blocks || []).map((b, n) => block(b).replace(/^<(\w+)/, `<$1 data-block="${n}"`)).join("");
 
     app.innerHTML = `
       <article class="project">
@@ -121,7 +129,7 @@
           <div class="project-meta">${meta}</div>
           ${links ? `<div class="project-links">${links}</div>` : ""}
         </header>
-        <div class="project-blocks">${(p.blocks || []).map(block).join("")}</div>
+        <div class="project-blocks">${blocks}</div>
         ${projects.length > 1 ? `
         <nav class="project-nav">
           <a href="#${esc(prev.slug)}">&larr; ${esc(prev.title)}</a>
@@ -132,23 +140,32 @@
     app.querySelector("[data-home-inline]")?.addEventListener("click", e => { e.preventDefault(); location.hash = gridHash; });
   }
 
-  function render() {
+  function render(keepScroll) {
+    const GAMES = visible(window.PROJECTS);
+    const SOFTWARE = visible(window.SOFTWARE);
     const slug = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
     const onSoftwareGrid = slug === SOFTWARE_HASH;
     const game = slug && GAMES.find(x => x.slug === slug);
     const software = slug && SOFTWARE.find(x => x.slug === slug);
 
+    fillChrome();
     if (game) renderProject(game, GAMES, "");
     else if (software) renderProject(software, SOFTWARE, SOFTWARE_HASH);
     else if (onSoftwareGrid) renderGrid(SOFTWARE, "Software");
     else renderGrid(GAMES);
 
+    // Tell the editor which list entry is on screen (empty on the grid pages).
+    app.dataset.list = game ? "PROJECTS" : software ? "SOFTWARE" : onSoftwareGrid ? "software-grid" : "games-grid";
+    app.dataset.index = game ? window.PROJECTS.indexOf(game) : software ? window.SOFTWARE.indexOf(software) : "";
+
     document.querySelector(".nav-games").classList.toggle("active", !game && !software && !onSoftwareGrid);
     document.querySelector(".nav-software").classList.toggle("active", onSoftwareGrid);
-    window.scrollTo(0, 0);
+    if (keepScroll !== true) window.scrollTo(0, 0);
+    window.dispatchEvent(new Event("site:render"));
   }
 
-  renderChrome();
+  window.SiteRender = render;
+  bindChrome();
   render();
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", () => render());
 })();
