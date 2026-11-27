@@ -169,7 +169,7 @@ export function renderExport(host, ctx) {
         if (!answer) return;
         replace = answer === 'replace';
       }
-      const count = restoreBackup(read.incoming, replace);
+      const count = await restoreBackup(read.incoming, replace, read.images);
       toast(`Restored ${count} game${count === 1 ? '' : 's'}.`);
       ctx.chrome();
       draw();
@@ -177,12 +177,12 @@ export function renderExport(host, ctx) {
 
     return el('section', { class: 'card' },
       el('h2', {}, 'Backup'),
-      el('p', { class: 'muted small' }, 'Everything lives in this browser. Save a file now and then to keep it safe, or to move it to another computer.'),
+      el('p', { class: 'muted small' }, 'Every game, concept art included, in one file. Save one now and then to keep it safe, or to move it to another computer.'),
       el('div', { class: 'row' },
         el('button', {
           type: 'button',
           class: 'button small',
-          onclick: () => download(`game-planner-backup-${today()}.json`, JSON.stringify(makeBackup(), null, 2), 'application/json'),
+          onclick: async () => download(`game-planner-backup-${today()}.json`, JSON.stringify(await makeBackup(), null, 2), 'application/json'),
         }, icon('download'), 'Save a backup'),
         el('button', { type: 'button', class: 'button small', onclick: () => input.click() }, icon('upload'), 'Restore'),
         input));

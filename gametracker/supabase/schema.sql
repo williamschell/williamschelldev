@@ -1184,3 +1184,304 @@ $$;
 revoke execute on function public.day_board(date, text) from public, anon, authenticated;
 -- Like game_board, Everyone can be read without an account.
 grant execute on function public.day_board(date, text) to anon, authenticated;
+
+-- ===========================================================================
+-- 2026-11-10: Game Planner joins the shared account
+-- ===========================================================================
+--
+-- One account now covers every app on williamschell.dev that has one. They all share this
+-- origin, so they share the browser's anonymous Supabase session and the gametracker:account
+-- marker in localStorage: signing in to one app signs that browser in to all of them.
+--
+-- Game Planner (gameplanner/) keeps each planned game as one JSON document. Nobody else can see
+-- them. Each row is the whole game, the same shape as the app's backup files, so the app cleans
+-- it on the way in (cleanProject) exactly as it does a backup.
+--
+-- Conflicts: every save carries the version this device last saw (p_rows[].base). If another
+-- device saved since, the save is refused for that game and the server's copy comes back, so
+-- the app can keep both instead of silently overwriting a design doc.
+--
+-- Limits: 1 MB per game, 100 games and 10 MB per account. A typical game is well under 100 KB.
+
+create table public.planner_projects (
+  user_id uuid not null references public.accounts (id) on delete cascade,
+  id text not null check (id ~ '^[A-Za-z0-9-]{1,64}$'),
+  data jsonb,                                 -- null once deleted
+  deleted boolean not null default false,     -- tombstone, so other devices hear about it
+  size int not null default 0,                -- bytes of data, set by the trigger
+  updated_at timestamptz not null default now(),
+  primary key (user_id, id),
+  check (deleted = (data is null)),
+  check (data is null or jsonb_typeof(data) = 'object')
+);
+create index planner_projects_changes on public.planner_projects (user_id, updated_at);
+alter table public.planner_projects enable row level security;
+
+revoke all on public.planner_projects from anon, authenticated;
+grant select, insert (user_id, id, data, deleted), update (data, deleted)
+  on public.planner_projects to authenticated;
+
+create policy planner_projects_own on public.planner_projects
+  for all to authenticated using (user_id = public.me()) with check (user_id = public.me());
+
+create function public.planner_before_write()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  new.size := coalesce(octet_length(new.data::text), 0);
+  if new.size > 1000000 then
+    raise exception 'Game too big' using errcode = 'P0414';
+  end if;
+  new.updated_at := clock_timestamp();
+  return new;
+end;
+$$;
+
+create trigger planner_projects_write before insert or update on public.planner_projects
+  for each row execute function public.planner_before_write();
+
+create function public.planner_after_statement()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.check_rate('planner', 60);
+  if exists (
+    select 1 from public.planner_projects p
+    where p.user_id in (select c.user_id from changed c)
+    group by p.user_id
+    having count(*) filter (where not p.deleted) > 100 or sum(p.size) > 10000000
+  ) then
+    raise exception 'Planner full' using errcode = 'P0415';
+  end if;
+  return null;
+end;
+$$;
+
+create trigger planner_projects_insert_batch after insert on public.planner_projects
+  referencing new table as changed
+  for each statement execute function public.planner_after_statement();
+create trigger planner_projects_update_batch after update on public.planner_projects
+  referencing new table as changed
+  for each statement execute function public.planner_after_statement();
+
+-- p_rows is an array of { id, data, deleted, base }, where base is the updated_at this device
+-- last saw for that game, or null if it has never seen it on the server. Returns one row per
+-- game: the new version when it saved, or the server's copy when it didn't (conflict).
+create function public.save_planner_projects(p_rows jsonb)
+returns table (project_id text, version timestamptz, conflict boolean, project jsonb, is_deleted boolean)
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  mine uuid := public.me();
+  r record;
+  cur record;
+  saved timestamptz;
+begin
+  if mine is null then
+    raise exception 'No account' using errcode = 'P0401';
+  end if;
+  if jsonb_typeof(p_rows) <> 'array' or jsonb_array_length(p_rows) > 25 then
+    raise exception 'Too many games at once' using errcode = 'P0413';
+  end if;
+
+  for r in
+    select x.id, x.data, coalesce(x.deleted, false) as deleted, x.base
+    from jsonb_to_recordset(p_rows) as x (id text, data jsonb, deleted boolean, base timestamptz)
+  loop
+    select p.data, p.deleted, p.updated_at into cur
+    from public.planner_projects p
+    where p.user_id = mine and p.id = r.id
+    for update;
+
+    if found and cur.updated_at is distinct from r.base then
+      project_id := r.id; version := cur.updated_at; conflict := true;
+      project := cur.data; is_deleted := cur.deleted;
+      return next;
+      continue;
+    end if;
+
+    if found then
+      update public.planner_projects p
+        set data = case when r.deleted then null else r.data end, deleted = r.deleted
+        where p.user_id = mine and p.id = r.id
+        returning p.updated_at into saved;
+    else
+      insert into public.planner_projects (user_id, id, data, deleted)
+        values (mine, r.id, case when r.deleted then null else r.data end, r.deleted)
+        returning updated_at into saved;
+    end if;
+    project_id := r.id; version := saved; conflict := false; project := null; is_deleted := r.deleted;
+    return next;
+  end loop;
+end;
+$$;
+
+-- This account's games changed after p_after, tombstones included, oldest change first.
+-- The client allows for writes that committed out of order by asking from a little earlier.
+create function public.my_planner_projects(p_after timestamptz)
+returns table (id text, data jsonb, deleted boolean, updated_at timestamptz)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select p.id, p.data, p.deleted, p.updated_at
+  from public.planner_projects p
+  where p.user_id = public.me()
+    and (p_after is null or p.updated_at > p_after)
+  order by p.updated_at, p.id
+  limit 20;
+$$;
+
+revoke execute on function
+  public.planner_before_write(), public.planner_after_statement(),
+  public.save_planner_projects(jsonb), public.my_planner_projects(timestamptz)
+  from public, anon, authenticated;
+grant execute on function public.save_planner_projects(jsonb) to authenticated;
+grant execute on function public.my_planner_projects(timestamptz) to authenticated;
+
+-- ===========================================================================
+-- 2026-11-10 (b): Game Planner concept art
+-- ===========================================================================
+--
+-- Concept art is pictures with captions, on each planned game. The caption, size and order live
+-- in the game's document (planner_projects.data->'art', items { id, image, caption, ... }), so
+-- they sync and resolve conflicts like the rest of the game. The picture itself is stored once
+-- here, under its own random id, and never changes, so a game save never resends pictures.
+--
+-- The app shrinks pictures before upload (1600 px on the long edge, usually WebP), so a typical
+-- one is 100 to 400 KB. Limits: 1.5 MB per picture, 200 pictures and 50 MB per account.
+--
+-- A picture no live game refers to any more is removed by tidy_planner_images(), which the app
+-- calls after removing art. Pictures uploaded in the last 10 minutes are left alone, because a
+-- device uploads a picture just before saving the game that uses it.
+
+create table public.planner_images (
+  user_id uuid not null references public.accounts (id) on delete cascade,
+  id text not null check (id ~ '^[A-Za-z0-9-]{1,64}$'),
+  mime text not null check (mime in ('image/jpeg', 'image/png', 'image/webp', 'image/gif')),
+  data bytea not null,
+  size int not null default 0,                -- bytes, set by the trigger
+  created_at timestamptz not null default now(),
+  primary key (user_id, id)
+);
+alter table public.planner_images enable row level security;
+
+revoke all on public.planner_images from anon, authenticated;
+grant select, insert (user_id, id, mime, data), delete on public.planner_images to authenticated;
+
+create policy planner_images_own on public.planner_images
+  for all to authenticated using (user_id = public.me()) with check (user_id = public.me());
+
+create function public.planner_image_before_insert()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  new.size := octet_length(new.data);
+  if new.size > 1500000 then
+    raise exception 'Picture too big' using errcode = 'P0416';
+  end if;
+  new.created_at := clock_timestamp();
+  return new;
+end;
+$$;
+
+create trigger planner_images_insert before insert on public.planner_images
+  for each row execute function public.planner_image_before_insert();
+
+create function public.planner_images_after_insert()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.check_rate('planner-image', 30);
+  if exists (
+    select 1 from public.planner_images i
+    where i.user_id in (select c.user_id from changed c)
+    group by i.user_id
+    having count(*) > 200 or sum(i.size) > 50000000
+  ) then
+    raise exception 'No room for more art' using errcode = 'P0417';
+  end if;
+  return null;
+end;
+$$;
+
+create trigger planner_images_insert_batch after insert on public.planner_images
+  referencing new table as changed
+  for each statement execute function public.planner_images_after_insert();
+
+-- Saves one picture, sent as base64. Saving an id that's already there does nothing, so a
+-- device can safely send a picture again.
+create function public.save_planner_image(p_id text, p_mime text, p_data text)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  mine uuid := public.me();
+begin
+  if mine is null then
+    raise exception 'No account' using errcode = 'P0401';
+  end if;
+  if exists (select 1 from public.planner_images i where i.user_id = mine and i.id = p_id) then
+    return;
+  end if;
+  insert into public.planner_images (user_id, id, mime, data)
+    values (mine, p_id, p_mime, decode(p_data, 'base64'));
+end;
+$$;
+
+-- One picture as base64, or no row if this account doesn't have it.
+create function public.planner_image(p_id text)
+returns table (mime text, data text)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select i.mime, translate(encode(i.data, 'base64'), E'\n', '')
+  from public.planner_images i
+  where i.user_id = public.me() and i.id = p_id;
+$$;
+
+-- Removes this account's pictures that no live game uses. Returns the ids removed.
+create function public.tidy_planner_images()
+returns setof text
+language sql
+security invoker
+set search_path = ''
+as $$
+  delete from public.planner_images i
+  where i.user_id = public.me()
+    and i.created_at < now() - interval '10 minutes'
+    and not exists (
+      select 1 from public.planner_projects p
+      where p.user_id = i.user_id
+        and not p.deleted
+        and p.data -> 'art' @> jsonb_build_array(jsonb_build_object('image', i.id))
+    )
+  returning i.id;
+$$;
+
+revoke execute on function
+  public.planner_image_before_insert(), public.planner_images_after_insert(),
+  public.save_planner_image(text, text, text), public.planner_image(text), public.tidy_planner_images()
+  from public, anon, authenticated;
+grant execute on function public.save_planner_image(text, text, text) to authenticated;
+grant execute on function public.planner_image(text) to authenticated;
+grant execute on function public.tidy_planner_images() to authenticated;

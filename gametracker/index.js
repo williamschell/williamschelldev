@@ -127,6 +127,12 @@ async function start() {
   });
   window.addEventListener('focus', refresh);
   window.addEventListener('online', () => syncNow());
+  // Signing in or out in another app on the site (Game Planner shares the account) or another tab.
+  window.addEventListener('storage', (e) => {
+    if (isDemo || e.key !== 'gametracker:account') return;
+    drawAccountLink();
+    syncNow({ pull: true, force: true });
+  });
   // Lets the page roll over at midnight if it's left open and visible.
   setInterval(() => {
     if (localDateString() !== lastSeenToday) refresh();

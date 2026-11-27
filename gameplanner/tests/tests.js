@@ -2,7 +2,7 @@
 //   node gameplanner/tests/tests.js
 
 import {
-  GDD_TEMPLATE, cleanCard, cleanData, cleanProject, isDateString, isOverdue, newProject, nextColumn, placeCard,
+  GDD_TEMPLATE, addDays, cleanArt, dailyStreak, dailyWeight, pickDaily, cleanCard, cleanData, cleanProject, imagesUsed, isDateString, isSafeId, isOverdue, newProject, nextColumn, placeCard,
   progressOf, shiftCard, wordCount,
 } from '../js/model.js';
 import {
@@ -65,6 +65,26 @@ test('projects: duplicate ids are split apart', () => {
   const p = cleanProject({ name: 'x', cards: [{ id: 'a', title: 'one' }, { id: 'a', title: 'two' }] });
   equal(p.cards.length, 2);
   equal(p.cards[0].id === p.cards[1].id, false);
+});
+
+test('art: pieces are cleaned, and ones without a usable picture id are dropped', () => {
+  equal(cleanArt({ id: 'a1', image: 'img-1', caption: 'Hero', width: 800, height: 600, createdAt: 5 }),
+    { id: 'a1', image: 'img-1', caption: 'Hero', width: 800, height: 600, createdAt: 5 });
+  equal(cleanArt({ image: '../etc/passwd' }), null);
+  equal(cleanArt({ image: 'x'.repeat(65) }), null);
+  equal(cleanArt({ id: 'a', image: 'ok', caption: 7, width: -3, height: 1.5 }).caption, '');
+  equal(cleanArt({ id: 'a', image: 'ok', width: -3 }).width, 0);
+  equal(cleanArt({ id: 'a', image: 'ok', caption: 'c'.repeat(5000) }).caption.length, 1000);
+  equal(isSafeId('abc-DEF-123'), true);
+  equal(isSafeId('a b'), false);
+});
+
+test('art: games keep their art in order, and old games get none', () => {
+  const p = cleanProject({ name: 'x', art: [{ id: 'a', image: 'i1' }, { image: 'bad id!' }, { id: 'b', image: 'i2' }] });
+  equal(p.art.map((a) => a.image), ['i1', 'i2']);
+  equal(cleanProject({ name: 'old' }).art, []);
+  equal(newProject('n').art, []);
+  equal([...imagesUsed([p, cleanProject({ name: 'y', art: [{ image: 'i2' }, { image: 'i3' }] })])], ['i1', 'i2', 'i3']);
 });
 
 test('data: garbage gives an empty but usable shape', () => {
@@ -190,12 +210,47 @@ test('export: file names', () => {
   equal(fileSlug('!!!'), 'game');
 });
 
+test('daily: days add across months and years', () => {
+  equal(addDays('2026-12-31', 1), '2027-01-01');
+  equal(addDays('2026-03-01', -1), '2026-02-28');
+});
+
+test('daily: picks are repeatable, unique, and never done or excluded', () => {
+  const cards = ['a', 'b', 'c', 'd', 'e'].map((id) => card(id, 'todo'));
+  cards.push(card('x', 'done'));
+  const first = pickDaily(cards, 3, 'seed', '2026-11-10');
+  equal(pickDaily(cards, 3, 'seed', '2026-11-10'), first, 'same seed');
+  equal(new Set(first).size, 3, 'unique');
+  equal(first.includes('x'), false, 'no done cards');
+  const rest = pickDaily(cards, 5, 'other', '2026-11-10', first);
+  equal(rest.length, 2, 'only what is left');
+  equal(rest.some((id) => first.includes(id)), false, 'excluded');
+  equal(pickDaily([card('x', 'done')], 3, 's', '2026-11-10'), []);
+});
+
+test('daily: in progress, important and due soon weigh more', () => {
+  const day = '2026-11-10';
+  equal(dailyWeight(card('a', 'doing'), day) > dailyWeight(card('b', 'backlog'), day), true);
+  equal(dailyWeight(card('a', 'todo', 'art', { priority: 'high' }), day) > dailyWeight(card('b', 'todo'), day), true);
+  equal(dailyWeight(card('a', 'todo', 'art', { due: '2026-11-12' }), day) > dailyWeight(card('b', 'todo', 'art', { due: '2026-12-25' }), day), true);
+  equal(dailyWeight(card('a', 'done'), day), 0);
+});
+
+test('daily: streaks count back from today or yesterday', () => {
+  equal(dailyStreak(['2026-11-08', '2026-11-09', '2026-11-10'], '2026-11-10'), 3);
+  equal(dailyStreak(['2026-11-08', '2026-11-09'], '2026-11-10'), 2, 'today not done yet');
+  equal(dailyStreak(['2026-11-07', '2026-11-08'], '2026-11-10'), 0, 'broken');
+  equal(dailyStreak([], '2026-11-10'), 0);
+});
+
 test('router: routes and discipline filters', () => {
   equal(parseHash(''), { name: 'gdd', params: {} });
   equal(parseHash('#/todos'), { name: 'todos', params: {} });
   equal(parseHash('#/todos/audio'), { name: 'todos', params: { discipline: 'audio' } });
   equal(parseHash('#/todos/cooking'), { name: 'gdd', params: {} });
   equal(parseHash('#/export'), { name: 'export', params: {} });
+  equal(parseHash('#/art'), { name: 'art', params: {} });
+  equal(parseHash('#/daily'), { name: 'daily', params: {} });
   equal(parseHash('#/nope'), { name: 'gdd', params: {} });
 });
 

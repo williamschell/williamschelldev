@@ -2,7 +2,7 @@
 
 import { DISCIPLINES } from './model.js';
 
-export const ROUTES = ['gdd', 'todos', 'export', 'games'];
+export const ROUTES = ['gdd', 'todos', 'daily', 'art', 'export', 'games', 'account'];
 
 /**
  * @typedef {object} Route

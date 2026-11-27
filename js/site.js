@@ -94,7 +94,7 @@
       case "gallery": return `<div class="block-gallery">${(b.images || []).map(s => img(s)).join("")}</div>`;
       case "video":
         if (b.youtube) return `<div class="block-video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(b.youtube)}" title="Video" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
-        return `<div class="block-video file"><video src="${esc(b.src)}" controls playsinline preload="metadata"></video></div>`;
+        return `<figure class="block-video file"><video src="${esc(b.src)}"${b.poster ? ` poster="${esc(b.poster)}" preload="none"` : ` preload="metadata"`} controls playsinline></video>${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure>`;
       case "embed": return `<div class="block-embed"><iframe src="${esc(b.src)}" style="height:${parseInt(b.height) || 500}px" loading="lazy" allowfullscreen></iframe></div>`;
       default: return "";
     }

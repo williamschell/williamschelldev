@@ -26,6 +26,7 @@
      { type: "gallery",    images: ["images/slug/a.png", "images/slug/b.png"] }
      { type: "video",      youtube: "dQw4w9WgXcQ" }      // just the YouTube video ID
      { type: "video",      src: "images/slug/trailer.mp4" } // or a self-hosted file
+                         // (optional: poster: "images/slug/still.jpg", caption: "...")
      { type: "embed",      src: "https://itch.io/embed-upload/...", height: 600 }
 
    PAGE LAYOUT — every project follows the same order:
@@ -57,7 +58,71 @@ window.SITE = {
 
 window.PROJECTS = [
   {
-    slug: "Bullet Ant",          // used in the URL: williamschell.dev/#example-game-one
+    slug: "Poke Party",
+    title: "Poke Party",
+    teamSize: "Solo",
+    roles: "Game Design, Programming, Map Design, Networking, Playtesting",
+    dates: "October - November 2026",
+    cover: "images/poke-party/posters/highlight_reel.jpg",
+    hoverCover: "images/poke-party/posters/fencing.jpg",
+    engine: "Godot 4.6 (GDScript, WebAssembly)",
+    tech: "JavaScript, WebRTC, Cloudflare Workers + Durable Objects, GLSL, Pokemon Showdown",
+    links: [{ label: "Visit pokeparty.club", url: "https://pokeparty.club" }],
+    blocks: [
+      { type: "heading", text: "Overview" },
+      { type: "video", src: "images/poke-party/videos/highlight_reel.mp4", poster: "images/poke-party/posters/highlight_reel.jpg", caption: "Highlight reel: the title, the board game and 13 minigames, played by bots." },
+      { type: "text", text: "Poke Party is a browser party game for up to 10 players: a Mario Party-style board game crossed with Pokemon. Friends on the couch join with keyboards, gamepads or their own phones (Jackbox-style), and friends who aren't in the room can watch a live stream of the game and play along from their own browser.\n\nEveryone picks a starter, hops around one of 9 boards collecting coins, catching wild Pokemon and battling, and after every round a roulette picks one of 66 minigames. The goal is to collect the most Minior, the game's stars.\n\nI built the first prototype in October 2026. That project was lost on another computer, so I rebuilt it from my design notes starting November 22 and expanded it to its current size in under a week, play-testing with friends between each batch of changes. I designed the game, laid out the maps, aimed the cameras and made or sourced the custom assets." },
+      { type: "text", text: "Unofficial fan project. Not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokemon Company. All rights belong to their owners." },
+      { type: "heading", text: "Achievements" },
+      { type: "list", items: [
+        "Built a complete party game with 66 minigames and 9 boards, playable in the browser by up to 10 players mixing keyboards, gamepads, phones and bots.",
+        "Turned phones into controllers over a relay server I wrote on Cloudflare Workers, then upgraded them to direct WebRTC links that cut input latency from 100-1000 ms to about 5-20 ms.",
+        "Added remote play: friends watch the game's video and audio streamed peer-to-peer and control a player from their own browser.",
+        "Ran the open-source Pokemon Showdown battle engine inside the WebAssembly build, and mapped all 851 Pokemon moves to board-game powers.",
+        "Gave every minigame bot AI with three difficulty levels, and used headless bot matches at 6x speed to regression-test the whole game.",
+        "Took a ~39,000-line codebase (158 typed GDScript files, 95 scenes) from design notes to a played-and-tested game in under a week.",
+        "[Add a result: play-test sessions, number of players, or favourite feedback.]"
+      ] },
+      { type: "gallery", images: ["images/poke-party/maps/land_and_sea.png", "images/poke-party/maps/alola.png", "images/poke-party/maps/rayquaza_ascent.png"] },
+      { type: "heading", text: "Design Process" },
+
+      { type: "subheading", text: "The Board Game" },
+      { type: "text", text: "Each round, everyone hits a dice block and hops around the board. Spaces give or take coins and start duels, Pokemon battles, wild catches, Move Shops, evolutions and gambles. Every one of the 9 boards has its own rules: on Land and Sea, 48 spaces spiral up a volcano to Groudon, who sells the Minior at the top; in the Safari Zone the Swords of Justice roam and block roads so you have to turn around; in the Celadon Game Corner a hidden Team Rocket lab opens for one player at a time.\n\nBlacephalon hosts as the announcer, reading every line aloud with a recorded sound per letter, with a different voice for each speaker." },
+      { type: "video", src: "images/poke-party/videos/board_three_lakes.mp4", poster: "images/poke-party/posters/board_three_lakes.jpg", caption: "Three Lakes: rolling for turn order, hopping down to the board, and catching a wild Pokemon off a spin wheel." },
+      { type: "gallery", images: ["images/poke-party/maps/celadon_game_corner.png", "images/poke-party/maps/legendary_raceway.png", "images/poke-party/maps/safari_zone.png"] },
+
+      { type: "subheading", text: "66 Minigames, Shaped by Play-Tests" },
+      { type: "text", text: "Minigames come in free-for-all, teams, pairs, 1 vs All, 2 vs All and 1v1 duel formats, and a roulette picks both the format and the game. Every batch of changes came out of a play session with friends. Fencing, a split-screen sword duel, was the clear favourite, while the Rhythm Fight duel was \"by far the most hated\", so I followed up with five new skill-based duels: Quick Draw, Jousting, Arm Wrestling, Archery and Volt Rally, all best-of-5.\n\nOther changes came the same way. Players rarely found the dice moves, so common moves were remapped to \"choose your roll\". Jousting confused people, so its controls were redesigned. Turn timers stressed people out, so they're now off by default." },
+      { type: "video", src: "images/poke-party/videos/fencing.mp4", poster: "images/poke-party/posters/fencing.jpg", caption: "Fencing, the play-test favourite: a split-screen, over-the-shoulder 1v1 duel with directional swings and blocks." },
+      { type: "gallery", images: ["images/poke-party/minigames/rapidash_joust.png", "images/poke-party/minigames/machamp_arm.png", "images/poke-party/minigames/decidueye_archery.png", "images/poke-party/minigames/pachirisu_rally.png"] },
+      { type: "video", src: "images/poke-party/videos/cyclizar_bikes.mp4", poster: "images/poke-party/posters/cyclizar_bikes.jpg", caption: "Cyclizar Bikes: 4-way split-screen light-cycle survival." },
+      { type: "video", src: "images/poke-party/videos/gengar_mansion.mp4", poster: "images/poke-party/posters/gengar_mansion.jpg", caption: "Gengar's Haunted Mansion: first-person co-op, where one partner turns and the other throws." },
+      { type: "image", src: "images/poke-party/minigames_contact_sheet.jpg", caption: "All 66 minigames." },
+
+      { type: "subheading", text: "Phones as Controllers" },
+      { type: "text", text: "Every device goes through one input model, so gameplay code never knows whether a keyboard, gamepad, phone, bot or remote player is driving. Phones open pokeparty.club/c, type a 4-letter room code and connect through a relay I wrote on Cloudflare Workers and Durable Objects, with one Durable Object per room and a host secret so a dropped game keeps its room and its phones.\n\nThe relay measured 100-1000 ms of latency, which is far too slow for action games. So phones now upgrade to a direct WebRTC data channel to the game, around 5-20 ms, and keep the relay as an automatic fallback. Typing games switch the phone to a text box with its own keyboard, and the page blocks every browser zoom and gesture so two thumbs never zoom it mid-game." },
+      { type: "gallery", images: ["images/poke-party/phone_join.png", "images/poke-party/phone_controller.png", "images/poke-party/phone_typing.png"] },
+
+      { type: "subheading", text: "Remote Play" },
+      { type: "text", text: "At pokeparty.club/v, a friend anywhere types the room code and watches the game's canvas and audio streamed peer-to-peer over WebRTC, with a fraction of a second of delay instead of the several seconds of a Discord stream. A Play button turns their keyboard or gamepad into a controller. Networks that block direct connections get TURN relay credentials minted on demand by the relay server, only for rooms with a live game." },
+      { type: "image", src: "images/poke-party/viewer_join.png", caption: "The remote viewer: watch and play from anywhere with the room code." },
+
+      { type: "subheading", text: "Real Pokemon Battles in the Browser" },
+      { type: "text", text: "Battles run on the open-source Pokemon Showdown simulator, bundled into a JavaScript file that loads beside the WebAssembly build and talks to Godot through its JavaScript bridge. Desktop and editor builds use a stand-in engine written in GDScript with Showdown's own move and type data, so battles can be tested without a browser. Node scripts export Showdown's data for all 1,025 species and 851 moves into the game." },
+      { type: "video", src: "images/poke-party/videos/poke_battle.mp4", poster: "images/poke-party/posters/poke_battle.jpg", caption: "Pokebattle: a 3D 1v1 battle driven by the Showdown engine." },
+
+      { type: "subheading", text: "Data Over Code" },
+      { type: "text", text: "Pokemon, moves, spaces, minigames and maps are all data, so adding content rarely needs engine code. Every line of text (1,122 of them) goes through one text bank, and every colour (478 named colours from the 46-colour Apollo palette) through one colour bank, so the game can be reworded or recoloured without touching code. Four editor tools rebuild the project from scratch, including ~290 sprite downloads, 15+ generated scenes and every data file, which is how I reconstructed it after the original was lost. It also means swapping in original creatures would be a data change, not a rewrite." },
+
+      { type: "subheading", text: "Look and Feel on a Web Budget" },
+      { type: "text", text: "The game renders at 640x360 with pixel-perfect scaling on Godot's WebGL 2 renderer. Worlds are 3D with 2D billboard sprites that hop, squash and breathe, each cropped to its visible pixels with a pivot at its feet so every Pokemon stands exactly on its ring. An automatic cel-shading and outline pass covers every plain prop, and a procedural backdrop system fills the horizon with forests, cities and cloud seas so no map ever shows empty void. Split-screen supports up to 10 players sharing one world." },
+      { type: "video", src: "images/poke-party/videos/samurott_draw.mp4", poster: "images/poke-party/posters/samurott_draw.jpg", caption: "Samurott's Quick Draw: wait for the \"!\" and draw first, but watch out for Zoroark faking it." },
+
+      { type: "text", text: "Credits: battle engine and fan-made Gen 6+ sprites from the Pokemon Showdown / Smogon community, sprite archive from PokeAPI, move sound effects from the Pokemon Reborn team. Videos are silent because the in-game music is from the official games." }
+    ]
+  },
+  {
+    slug: "Bullet Ant",         // used in the URL: williamschell.dev/#example-game-one
     title: "Bullet Ant",
     teamSize: "Solo",
     roles: "Game Design, Programming, 2D Art, Sound, Music",

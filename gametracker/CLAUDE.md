@@ -17,7 +17,7 @@ The same as Splotchle and Novle, because the hosting is the same.
 - **Relative paths only.** The app is served from `/gametracker/`. Never hard-code `williamschell.dev` except in meta tags.
 - **Supabase is the only backend.** All security comes from Row Level Security and database constraints, never client code. Never commit the `service_role` key.
 - **Local first.** The list, logging and streaks must keep working if Supabase is down, not set up, or the person never makes an account. Nothing is uploaded until they sign in.
-- **Its own Supabase project and its own copies of shared helpers.** Never point `js/config.js` at Splotchle's or Novle's project, and never import from `../splotchle/`.
+- **The shared account project, and its own copies of shared helpers.** This Supabase project holds the site-wide account: Game Planner (`gameplanner/`) uses it too, and its tables are in this `schema.sql`. Never point `js/config.js` at Splotchle's or Novle's project, and never import from `../splotchle/` or `../gameplanner/`.
 - **Static and fast.** First load well under 200 KB. No analytics or trackers. Don't start file names with `_` (Jekyll ignores them).
 
 ## 2. Folder layout
@@ -105,7 +105,8 @@ They share this origin, so `external.js` can read their localStorage: `splotchio
 ## 6. Local data
 
 - IndexedDB database `gametracker`, store `results`, key `gameId|date`: `{ gameId, date, score, failed, source, updatedAt, synced, deleted }`. Everything is loaded into memory at startup.
-- localStorage, prefix `gametracker:`: `games` (ordered ids), `customGames`, `theme`, `account` (`{ username }`, which browser is signed in to what, so signed-out visits never load the Supabase client), and the sync state `pulledAt`, `listVersion` and `listDirty`.
+- localStorage, prefix `gametracker:`: `games` (ordered ids), `customGames`, `theme`, `account` (`{ username }`, which browser is signed in to what, so signed-out visits never load the Supabase client), and the sync state `pulledAt`, `listVersion`, `listDirty` and `syncedAs`.
+- **`gametracker:account` is shared by every app with accounts** (so far Game Planner), along with the anonymous Supabase session, because they're on one origin. Signing in or out in any of them does it for all. `syncedAs` is the account this browser's data last synced with: each sync compares it with `account`, so a sign-in elsewhere joins the account (`mergeIntoAccount`), and a sign-out elsewhere drops what the account has and keeps unsent results. Don't rename the key.
 - `?demo` uses `gametracker-demo` and `gametracker-demo:` instead, so demo play never touches real data.
 - Storage failures show a toast and never throw.
 - Clearing a synced result leaves a `deleted` tombstone until the server has been told.
@@ -117,7 +118,7 @@ Dates are the person's **local** date, Wordle-style. A result belongs to the day
 
 See `supabase/schema.sql` and `supabase/README.md`.
 
-- **Accounts are a username and password, with no email**, kept in our own tables (`accounts`, `sessions`) rather than Supabase Auth, whose password sign-in needs a real email. Each browser has an anonymous Supabase session that's only a device id. `sign_in` links it to an account, and **`public.me()` is the player everywhere, never `auth.uid()`**, except for per-device rate limits. Passwords are bcrypt through `pgcrypto` and never leave the definer functions. A forgotten password is reset by William in SQL (README).
+- **Accounts are a username and password, with no email**, shared with Game Planner (its games are in `planner_projects` and its concept art pictures in `planner_images`, the 2026-11-10 migrations), kept in our own tables (`accounts`, `sessions`) rather than Supabase Auth, whose password sign-in needs a real email. Each browser has an anonymous Supabase session that's only a device id. `sign_in` links it to an account, and **`public.me()` is the player everywhere, never `auth.uid()`**, except for per-device rate limits. Passwords are bcrypt through `pgcrypto` and never leave the definer functions. A forgotten password is reset by William in SQL (README).
 - **History is all synced**: every result from 2015 on, the game list and custom games. A result written more than a week after its day is `backfilled` and kept off boards, so past boards can't change. Cleared results stay as `deleted` tombstones so other devices hear about them. Boards always filter both.
 - **Only numbers and the list go to the server**: game id, date, score, failed, and the list with custom games' names and links (readable only by their owner). Share text and grids stay local, so a board can't spoil anyone's puzzle.
 - **Friends are mutual and code-based.** Having someone's code is the consent, so there's no search and no request inbox. Codes are private to their owner and can be changed, which invalidates old links but keeps existing friends.
@@ -165,7 +166,7 @@ It runs the app with the real `api.js` and the real supabase-js against the real
 
 ## 12. Working agreements for Claude
 
-- Stay inside `gametracker/`. Linking it from the homepage (`js/projects.js`) should be confirmed first. Splotchle and Novle are only ever read from, never edited, for this project.
+- Stay inside `gametracker/`. Linking it from the homepage (`js/projects.js`) should be confirmed first. Splotchle and Novle are only ever read from, never edited, for this project. Account changes affect Game Planner too, so run `gameplanner/tests/e2e.mjs` as well.
 - Every schema or policy change goes into `supabase/schema.sql` as a dated migration at the bottom. Never weaken an RLS policy to make a feature work.
 - Don't add dependencies, a build step or another backend without asking.
 - Keep this file up to date when the architecture changes.

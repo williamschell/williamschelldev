@@ -32,10 +32,16 @@
   <nav class="tabs" aria-label="Main">
     <a class="tab" data-route="gdd" href="#/gdd">GDD</a>
     <a class="tab" data-route="todos" href="#/todos">To-dos</a>
+    <a class="tab" data-route="daily" href="#/daily">Daily</a>
+    <a class="tab" data-route="art" href="#/art">Art</a>
     <a class="tab" data-route="export" href="#/export">Export</a>
     <a class="tab" data-route="games" href="#/games">Games</a>
   </nav>
   <div class="topbar-end">
+    <a id="account-link" class="account-link" href="#/account" hidden>
+      <svg class="icon" aria-hidden="true"><use href="./assets/icons/sprite.svg#user"/></svg>
+      <span id="account-label">Sign in</span>
+    </a>
     <a id="project-link" class="project-link" href="#/games">
       <span id="project-label">My game</span>
       <svg class="icon" aria-hidden="true"><use href="./assets/icons/sprite.svg#down"/></svg>

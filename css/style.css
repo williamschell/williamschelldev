@@ -95,8 +95,8 @@ figcaption { text-align: center; font-size: 14px; color: var(--muted); margin-to
 .block-gallery img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 10; }
 .block-video { position: relative; aspect-ratio: 16 / 9; background: #000; }
 .block-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.block-video.file { aspect-ratio: auto; }
-.block-video video { width: 100%; }
+.block-video.file { aspect-ratio: auto; background: none; }
+.block-video video { width: 100%; aspect-ratio: 16 / 9; background: #000; }
 .block-embed iframe { width: 100%; border: 0; }
 
 .project-nav { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 24px; margin-top: 20px; font-size: 15px; color: var(--muted); }

@@ -128,6 +128,7 @@
 
 /* The board needs a wider pad. */
 body[data-view='todos'] { --page: 1280px; }
+body[data-view='art'] { --page: 1080px; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -274,6 +275,32 @@ button, input, select, textarea { font-family: inherit; }
 .project-link .icon { width: 15px; height: 15px; }
 .project-link:hover { background: rgb(255 255 255 / 22%); }
 .project-link[aria-current='page'] { background: var(--paper); color: var(--ink); }
+
+/* Who's signed in. The account is shared with Streakle, so this matches its top bar. */
+.account-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  min-width: 0;
+  max-width: 9em;
+  padding: 2px 10px;
+  background: rgb(255 255 255 / 12%);
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.account-link[hidden] { display: none; }
+.account-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-link .icon { width: 18px; height: 18px; }
+.account-link:hover { background: rgb(255 255 255 / 22%); }
+.account-link[aria-current='page'] { background: var(--paper); color: var(--ink); }
+
+.account-form { max-width: 360px; }
+.account-form .button { align-self: flex-start; }
+.username { font-weight: 400; font-size: 1.2em; padding: 0 3px; background: var(--highlight); }
 
 /* The paper: ruled lines, a red margin, and the spiral along the top */
 
@@ -434,6 +461,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 input[type='text'],
+input[type='password'],
 input[type='date'],
 select,
 textarea {
@@ -520,7 +548,8 @@ input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--accent);
 }
 
 .sticky-button::before,
-.task::before {
+.task::before,
+.art-piece::before {
   content: '';
   position: absolute;
   z-index: 2;
@@ -833,6 +862,71 @@ textarea.lined:focus { border-left-color: var(--accent); }
 
 .add-task { align-self: center; margin-top: 4px; }
 
+/* Daily tasks: today's few to-dos, pinned up big with a box to tick */
+
+.daily-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.daily-streak { margin-left: 0; color: var(--accent); }
+
+.daily-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 26px 20px;
+  padding-top: 10px;
+}
+
+.daily-task { cursor: default; min-height: 150px; }
+
+.daily-check {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px 14px 10px;
+  cursor: pointer;
+}
+
+/* The real checkbox sits over the drawn box, so it's still clicked, tabbed to and read out. */
+.daily-check input {
+  position: absolute;
+  top: 18px;
+  left: 14px;
+  width: 30px;
+  height: 30px;
+  z-index: 1;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.daily-box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 2.5px solid var(--note-ink);
+  border-radius: var(--sketch-small);
+  background: rgb(255 255 255 / 35%);
+}
+
+.daily-box .icon { width: 24px; height: 24px; visibility: hidden; transform: rotate(-8deg) scale(0.6); transition: transform 0.15s; }
+.daily-check input:checked + .daily-box .icon { visibility: visible; transform: rotate(-8deg) scale(1.15); }
+.daily-check input:focus-visible + .daily-box { outline: 3px solid var(--note-ink); outline-offset: 3px; }
+.daily-check:hover .daily-box { background: rgb(255 255 255 / 60%); }
+
+.daily-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.daily-task .task-title { font-size: 1.4rem; }
+.daily-actions { display: flex; justify-content: flex-end; padding: 0 6px 4px; }
+.daily-actions .icon-button { width: 34px; height: 34px; color: var(--note-ink); }
+.daily-actions .icon-button:hover:not(:disabled) { background: rgb(0 0 0 / 10%); }
+
+.daily-controls { margin-top: 14px; }
+.daily-controls .sticky-button { --note: var(--note-5); --tack: var(--tack-3); }
+.daily-controls .sticky-button:disabled { opacity: 0.55; cursor: default; }
+.daily-board-link { margin-left: auto; }
+.daily-cheer { font-size: 1.3rem; transform: rotate(1.2deg); }
+
 /* Export */
 
 .quick { gap: 8px; }
@@ -904,6 +998,99 @@ textarea.lined:focus { border-left-color: var(--accent); }
 .new-game { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
 .new-game .field { flex: 1 1 220px; }
 
+/* Concept art: photos pinned to the page, with the caption written on the white border */
+
+.art-view { display: flex; flex-direction: column; gap: 24px; border-radius: 6px; }
+.art-view.drop-here { outline: 3px dashed var(--accent); outline-offset: 8px; }
+.add-art { align-self: flex-start; --note: var(--note-4); --tack: var(--tack-2); }
+
+.art-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  align-items: start;
+  gap: 30px 24px;
+  padding: 8px 2px 4px;
+}
+
+.art-piece {
+  --tilt: -1.2deg;
+  --tack: var(--tack-2);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 10px 4px;
+  background: #fbf8f1;
+  color: var(--note-ink);
+  border-radius: 2px;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 14%), 0 10px 14px -8px rgb(0 0 0 / 50%);
+  transform: rotate(var(--tilt));
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.art-piece:nth-child(even) { --tilt: 1deg; --tack: var(--tack-1); }
+.art-piece:nth-child(3n) { --tilt: -0.4deg; --tack: var(--tack-3); }
+
+.art-piece:hover,
+.art-piece:focus-within {
+  transform: rotate(0) translateY(-2px);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 14%), 0 16px 18px -10px rgb(0 0 0 / 50%);
+}
+
+.art-piece :focus-visible { outline-color: var(--note-ink); }
+
+.art-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: #e8e2d4;
+  border: 0;
+  border-radius: 0;
+  cursor: zoom-in;
+}
+
+.art-open img { display: block; width: 100%; height: auto; max-height: 360px; object-fit: contain; }
+
+.art-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  padding: 14px;
+  color: #6b6458;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+textarea.art-caption {
+  min-height: 0;
+  padding: 2px 4px;
+  background: transparent;
+  color: var(--note-ink);
+  border: 0;
+  border-radius: 2px;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+textarea.art-caption::placeholder { color: #8a8273; opacity: 1; }
+textarea.art-caption:hover { background: rgb(0 0 0 / 4%); }
+
+.art-tools { display: flex; justify-content: space-between; }
+.art-tools .icon-button { width: 32px; height: 32px; color: var(--note-ink); }
+.art-tools .icon-button .icon { width: 17px; height: 17px; }
+.art-tools .icon-button:hover:not(:disabled) { background: rgb(0 0 0 / 10%); }
+
+.lightbox { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.lightbox img { display: block; max-width: 100%; max-height: calc(100dvh - 210px); width: auto; height: auto; margin: 0 auto; object-fit: contain; }
+.lightbox figcaption { font-size: 1.2rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lightbox .art-missing { color: var(--muted); }
+.lightbox-actions { align-items: center; }
+.lightbox-actions .muted { margin-right: auto; }
+
 /* Dialogs are index cards, and toasts are sticky notes */
 
 .dialog {
@@ -917,6 +1104,7 @@ textarea.lined:focus { border-left-color: var(--accent); }
   box-shadow: var(--shadow);
 }
 
+.dialog.wide { width: min(1000px, calc(100vw - 32px)); background-image: none; }
 .dialog::backdrop { background: rgb(0 0 0 / 45%); }
 .dialog h2 { margin-bottom: 16px; }
 .dialog input[type='text'],
@@ -960,6 +1148,8 @@ textarea.lined:focus { border-left-color: var(--accent); }
   .topbar-end { gap: 2px; }
   .topbar .icon-button { width: 32px; }
   .project-link { padding: 2px 6px 2px 10px; font-size: 0.95rem; max-width: 9em; }
+  .account-link { gap: 3px; padding: 2px 8px; font-size: 0.95rem; max-width: 6.5em; }
+  .account-link .icon { width: 15px; height: 15px; }
   .back-link { font-size: 0.85rem; }
   .field-row { grid-template-columns: 1fr; }
 }
@@ -972,7 +1162,7 @@ textarea.lined:focus { border-left-color: var(--accent); }
   body { padding-top: 18px; }
   .topbar { padding: 8px 14px 0; border-radius: 8px 8px 0 0; }
   .tabs { order: 0; width: auto; flex: 1; justify-content: center; align-self: flex-end; }
-  .tab { flex: 0 0 auto; padding: 6px 16px 4px; font-size: 1.15rem; }
+  .tab { flex: 0 0 auto; padding: 6px 11px 4px; font-size: 1.15rem; }
   .topbar-end { margin-left: 0; }
   .view-host { padding-right: 28px; padding-left: calc(var(--margin-x) + 20px); }
   .view-host::before { left: 14px; right: 14px; }
@@ -982,6 +1172,11 @@ textarea.lined:focus { border-left-color: var(--accent); }
   .meta-grid .wide { grid-column: 1 / -1; }
   .export-options { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
   .filters { flex-wrap: wrap; margin-right: 0; padding-right: 2px; overflow: visible; }
+}
+
+@media (min-width: 640px) and (max-width: 819px) {
+  .brand-name { display: none; }
+  .tab { padding: 6px 9px 4px; }
 }
 
 @media (min-width: 1060px) {

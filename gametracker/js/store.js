@@ -455,8 +455,46 @@ async function syncList(backend, pull) {
   return true;
 }
 
+/**
+ * The account is shared with the site's other apps (Game Planner so far), which all read and
+ * write the gametracker:account key. Someone may sign in or out over there, so before syncing,
+ * this checks whether the account changed since this app last synced, and catches up.
+ * @returns {Promise<boolean>} whether this device's data changed, and whether to pull now
+ */
+async function followAccount(backend) {
+  if (isDemo || !backend.isConfigured) return false;
+  const current = backend.signedInAs()?.username ?? null;
+  const seen = readSetting('syncedAs', undefined);
+  // The first run after this check was added trusts whatever state the browser is in.
+  if (seen === undefined) {
+    writeSetting('syncedAs', current);
+    return false;
+  }
+  if (seen === current) return false;
+  // Signed out elsewhere: what's on the account is safe there, so it goes from here. Results
+  // that never reached it stay, and join whichever account signs in next.
+  if (seen !== null) {
+    for (const [key, row] of [...results]) {
+      if (row.synced || row.deleted) {
+        results.delete(key);
+        unpersist(key);
+      }
+    }
+    forgetSyncState();
+  }
+  // Signed in elsewhere: this device joins the account, just as if it had signed in here.
+  if (current !== null) await mergeIntoAccount(backend, false);
+  writeSetting('syncedAs', current);
+  return true;
+}
+
 async function runSync(pull) {
   const backend = await getBackend();
+  const switched = await followAccount(backend);
+  if (switched) {
+    pull = true;
+    remoteListener();
+  }
   if (!backend.isConfigured || !await backend.isSignedIn()) return;
   // A pull also checks that the account still knows this device. If it doesn't, for example
   // after a password change elsewhere, this counts as signed out and the app redraws.
@@ -518,9 +556,16 @@ function forgetSyncState() {
  */
 export async function joinAccount({ isNew }) {
   await syncing;
+  const backend = await getBackend();
+  await mergeIntoAccount(backend, isNew);
+  writeSetting('syncedAs', backend.signedInAs()?.username ?? null);
+  await syncNow({ pull: true, force: true });
+}
+
+/** joinAccount without the waiting or the sync, so a sync already running can call it. */
+async function mergeIntoAccount(backend, isNew) {
   markAllUnsynced();
   forgetSyncState();
-  const backend = await getBackend();
   const remote = isNew ? null : await backend.myList();
   if (remote) {
     const localIds = readSetting('games', null);
@@ -539,7 +584,6 @@ export async function joinAccount({ isNew }) {
   } else {
     listChanged();
   }
-  await syncNow({ pull: true, force: true });
 }
 
 /** After signing out: the account has everything, so this device starts fresh. */
@@ -554,6 +598,7 @@ export async function clearLocalData() {
   }
   for (const key of ['games', 'customGames', 'compareGame']) removeSetting(key);
   forgetSyncState();
+  writeSetting('syncedAs', null);
 }
 
 /** After deleting the account: history stays here, unsent, as if it had never been signed in. */
@@ -561,6 +606,7 @@ export async function leaveAccount() {
   await syncing;
   markAllUnsynced();
   forgetSyncState();
+  writeSetting('syncedAs', null);
 }
 
 /* ---------------------------- backup ---------------------------- */
