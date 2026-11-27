@@ -64,7 +64,11 @@ window.SITE = {
     { type: "email",    url: "mailto:williamschelldev@gmail.com" }
   ]
 };
-
+//--------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------
+// GAMES GO HERE WOOOO
+//--------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------
 window.PROJECTS = [
   {
     slug: "Poke Party",
@@ -313,6 +317,23 @@ window.PROJECTS = [
   }
 ];
 
+
+
+
+
+
+
+
+
+
+
+//--------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------
+// SOFTWARE GO HERE WOOOO
+//--------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------
+
+
 window.SOFTWARE = [
   {
     slug: "Portfolio Editor",
@@ -448,7 +469,7 @@ window.SOFTWARE = [
         "Built an interactive 3D map where star systems, worlds and stations can be dragged into place.",
         "Designed a codex covering 9 kinds of entries, from factions to plants, with built-in search.",
         "Added export and import, so a universe can be backed up and shared.",
-        "[Add a result: what you or others have built with it.]"
+        "I have used this website to shape my universe where many of my games take place. It has been used by a few writer friends of mine to plan out their books as well."
       ] },
       { type: "heading", text: "Design Process" },
       { type: "subheading", text: "The Map" },
@@ -473,13 +494,13 @@ window.SOFTWARE = [
         "Designed a branching chain system where any single result can change which wheel comes next.",
         "Built a chain map that shows how every wheel connects.",
         "Included a ready-made Deadlock character generator as a sample chain.",
-        "[Add a result: who uses it and for what.]"
+        "This is a website created for me and my friends, for character concepts and random decisions."
       ] },
       { type: "heading", text: "Design Process" },
       { type: "subheading", text: "Chains and Branches" },
-      { type: "text", text: "Each wheel can lead to a default next wheel, and any single entry can branch somewhere else, so one result can change what gets asked next. [What made you want branching rather than a fixed list of wheels.]" },
+      { type: "text", text: "Each wheel can lead to a default next wheel, and any single entry can branch somewhere else, so one result can change what gets asked next. Branched wheels was an idea of mine so that there could be further elaboration on certain results. Let's say, for example, in regards to character concepts, when animal is rolled, what kind of animal can then be further elaborated" },
       { type: "subheading", text: "Seeing the Whole Chain" },
-      { type: "text", text: "Branches get hard to follow quickly, so a chain map shows how the wheels connect. [How the map evolved.]" }
+      { type: "text", text: "Branches get hard to follow quickly, so a chain map shows how the wheels connect. Just a small little extra feature I added so visualization could be easy when creating." }
     ]
   }
 ];
