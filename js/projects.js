@@ -141,9 +141,9 @@ window.PROJECTS = [
     teamSize: "Solo",
     roles: "Game Design, Programming, 2D Art, Sound, Music",
     dates: "5 Day Game Jam, July 2026",
-    cover: "images/bulletantcover.png",                          // e.g. "images/example-game-one/cover.png"
-    hoverCover: "",                     // image shown when hovering the cover (optional)
-    engine: "Godot 4.3",                // optional
+    cover: "images/bullet-ant/cover.jpg",
+    hoverCover: "images/bullet-ant/hover.jpg",
+    engine: "Godot 4.6",
     links: [
       { label: "Play on itch.io", url: "https://duckzi8.itch.io/bullet-ant" }
     ],
@@ -154,17 +154,27 @@ window.PROJECTS = [
       { type: "heading", text: "Achievements" },
       { type: "list", items: [
         "Designed and built a complete boss rush solo in 5 days, handling all code, art, sound and music.",
-        "Created a modular fusion system where every boss is assembled from three parts, producing 125 unique bosses from 5 species.",
+        "Created a modular fusion system where every boss is assembled from a head, body and legs, producing 343 unique bosses from 7 species.",
         "Integrated an online leaderboard with SilentWolf, turning a single-player game into a competition between players.",
+        "Added online co-op through Steam, with the host running the bosses and each player's own machine deciding when they get hit.",
         "[Add a result: jam placement, itch.io plays or ratings, or Steam wishlists.]"
       ] },
       { type: "heading", text: "Design Process" },
       { type: "subheading", text: "Fusion Bosses" },
-      { type: "text", text: "Every boss is built from three parts: head, body and legs. Each part brings one attack, so a boss always fights with three, and each of its three phases powers them up. Building bosses out of parts let a small set of handmade pieces turn into far more fights than I could have made one at a time in 5 days.\n\nThe first three bosses are pure, a single species throughout, so players learn each species' attacks on their own. Bosses 4 and 5 fuse two species, and from boss 6 on they fuse three. With five species (Spider, Firefly, Rhino Beetle, Cicada and Asian Hornet), any part can pair with any other. A Rhino Beetle body hardens for 80% damage reduction, while a Cicada body sheds husks that turn into mini bosses if you don't destroy them in time.\n\n[What didn't work at first? For example, a fusion that was unfair or unreadable, and how you fixed it.]" },
+      { type: "text", text: "Every boss is built from three parts: head, body and legs. Each part brings one attack, so a boss always fights with three, and each of its three phases powers them up. Building bosses out of parts let a small set of handmade pieces turn into far more fights than I could have made one at a time in 5 days.\n\nThe first three bosses are pure, a single species throughout, so players learn each species' attacks on their own. Bosses 4 and 5 fuse two species, and from boss 6 on they fuse three. With seven species (Spider, Firefly, Rhino Beetle, Cicada, Asian Hornet, Mantis and Cricket), any part can pair with any other. A Rhino Beetle body hardens for 80% damage reduction, while a Cicada body sheds husks that turn into mini bosses if you don't destroy them in time.\n\n[What didn't work at first? For example, a fusion that was unfair or unreadable, and how you fixed it.]" },
+      { type: "image", src: "images/bullet-ant/parts.png", caption: "Every species' head, body and legs. Any head can go on any body with any legs." },
+      { type: "image", src: "images/bullet-ant/name-card.jpg", caption: "Each fusion gets a name built from its parts as you're lowered into the arena: an Asian Hornet head, Mantis body and Cicada legs." },
+      { type: "gallery", images: ["images/bullet-ant/fusion-mantis.jpg", "images/bullet-ant/fusion-cricket.jpg"] },
       { type: "subheading", text: "Score as Currency" },
       { type: "text", text: "Your score is both the goal and the money. Everything in the shop is paid for out of it, so every upgrade is a real tradeoff: getting stronger means giving up points you're chasing.\n\nAfter each win you're graded S through F on weapon accuracy, damage received and time to complete, and those grades raise or lower your score multiplier. That rewards playing well, not just surviving." },
+      { type: "image", src: "images/bullet-ant/grade.jpg", width: 620, caption: "The grade screen after a fight: accuracy, survival and speed add up to the grade." },
       { type: "subheading", text: "Weapons and Upgrades" },
-      { type: "text", text: "The shop opens after every fight with one gun and two upgrades. You can only carry one gun, so buying a new one replaces yours. The eight guns range from a 30-round assault rifle to a single-shot sniper that deals 150 damage, and every gun appears once before any repeat, so a run always shows you the full range." }
+      { type: "text", text: "The shop opens after every fight with one gun and two upgrades. You can only carry one gun, so buying a new one replaces yours. The nine guns range from a 30-round assault rifle to a single-shot sniper that deals 150 damage, and every gun appears once before any repeat, so a run always shows you the full range." },
+      { type: "subheading", text: "Collecting Every Fusion" },
+      { type: "text", text: "With 343 possible bosses, a collection screen keeps track of every fusion you've beaten and the best grade you got against it. Filters for head, body and legs keep the whole list browsable." },
+      { type: "image", src: "images/bullet-ant/collection.jpg", width: 760, caption: "The collection, filtered to Spider bodies." },
+      { type: "subheading", text: "Online Co-op" },
+      { type: "text", text: "Runs can be played together online through Steam. The host runs the real game: the bosses, their attacks, the score, grades and shop. Every player's own machine runs their own ant, so moving and shooting always feel instant, and each machine decides when its own player gets hurt. If a bullet hit you on your screen, it hit you.\n\n[What was hardest about making co-op feel fair?]" }
     ]
   },
   {
@@ -173,8 +183,9 @@ window.PROJECTS = [
     teamSize: "Team of 2",
     roles: "Game Design, Programming, 2D Art, 3D Art, Sound, Music, Writing",
     dates: "14 Day Game Jam, July 2026",
-    cover: "images/caivtycover.png",
-    hoverCover: "",
+    cover: "images/cavity/cover.jpg",
+    hoverCover: "images/cavity/hover.jpg",
+    engine: "Godot 4.6",
     links: [{ label: "Download on itch.io", url: "https://duckzi8.itch.io/cavity" }],
     blocks: [
       { type: "heading", text: "Overview" },
@@ -183,6 +194,8 @@ window.PROJECTS = [
       { type: "heading", text: "Achievements" },
       { type: "list", items: [
         "Built a complete rogue-like deckbuilder with 7 boss opponents in 14 days.",
+        "Designed 65 cards (28 attacks, 20 abilities, 11 items and 6 stats) from about 20 reusable card effects, so new cards rarely needed new code.",
+        "Wrote a separate AI strategy for each of the 7 opponents.",
         "Drew a pixel art scene for every critter card and built the 3D table and opponent they're played against.",
         "Wrote the story and produced the soundtrack from free samples.",
         "[Add a result: jam placement, itch.io downloads or ratings.]"
@@ -191,11 +204,19 @@ window.PROJECTS = [
       { type: "subheading", text: "Cute Cards, Vicious Game" },
       { type: "text", text: "The cards look cute and cuddly, but they're vicious. Each critter gets its own pixel art scene, which plays against the dark 3D table and the stranger waiting across it. That contrast sets the tone before the first card is played." },
       { type: "gallery", images: ["images/cavity/card-art-1.png", "images/cavity/card-art-2.png", "images/cavity/card-art-3.png", "images/cavity/card-art-4.png"] },
+      { type: "image", src: "images/cavity/menu.jpg", caption: "The main menu, with the title spelled out in scattered cards." },
+      { type: "subheading", text: "A Card Game on a 3D Table" },
+      { type: "text", text: "The card game itself is a flat 2D screen, drawn onto the surface of a 3D table in a dark arena. You play it from your seat, facing your opponent, or press Tab to look straight down at the table." },
+      { type: "image", src: "images/cavity/hand.jpg", caption: "The card game as it's drawn onto the table: three slots per side, your hand along the bottom." },
+      { type: "subheading", text: "Building a Deck" },
+      { type: "text", text: "Your deck holds 15 cards. Between rounds you open themed card packs (Cowboy, Fire, Happy, Mouse and School) and swap new cards in from your collection, filtered by attacks, abilities, items and stats." },
+      { type: "image", src: "images/cavity/deck-builder.jpg", caption: "The deck builder: your 15-card deck on the left, your collection on the right." },
       { type: "subheading", text: "Balancing a Run" },
       { type: "text", text: "To win, you balance exertion, your card slots, your deck and your strategy. Card packs and deck changes between rounds let each run grow differently, while keeping a full run between 10 and 30 minutes.\n\n[How exertion works, and what changed in balancing after playtests.]" },
-      { type: "image", src: "images/cavity/opponent.jpg" },
       { type: "subheading", text: "Opponents Who Don't Play Fair" },
-      { type: "text", text: "[How bosses cheat or bend the rules, and how you made that feel fair to the player.]" }
+      { type: "text", text: "Each of the 7 opponents has its own strategy in code: the Cardaholic, the Gunslinger, the Brute, the Pyromaniac, a tutorial opponent and two finales. Each one also takes the seat across from you in its own color.\n\n[How bosses cheat or bend the rules, and how you made that feel fair to the player.]" },
+      { type: "gallery", images: ["images/cavity/opponent-teal.jpg", "images/cavity/opponent-yellow.jpg", "images/cavity/opponent-red.jpg"] },
+      { type: "image", src: "images/cavity/opponent.jpg", caption: "Each opponent talks to you across the table." }
     ]
   },
   {
@@ -204,8 +225,9 @@ window.PROJECTS = [
     teamSize: "Team of 2",
     roles: "Game Design, Writing, Programming, 3D Map Art, Sound",
     dates: "2 Day Personal Game Jam, August 2026",
-    cover: "images/insheepsclothingcover.png",
-    hoverCover: "",
+    cover: "images/in-sheeps-clothing/cover.jpg",
+    hoverCover: "images/in-sheeps-clothing/hover.jpg",
+    engine: "Godot 4.6",
     links: [{ label: "View on itch.io", url: "https://duckzi8.itch.io/in-sheeps-clothing" }],
     blocks: [
       { type: "heading", text: "Overview" },
@@ -215,15 +237,19 @@ window.PROJECTS = [
       { type: "list", items: [
         "Designed and finished a complete game in 2 days as a self-set challenge.",
         "Created three separate ways to catch a wolf, each testing a different skill.",
+        "Wrote night-by-night dialogue for 11 named sheep, with a story that unfolds over the week.",
         "Built the 3D farm environment, wrote the story and made the sound.",
         "[Add a result: itch.io plays, ratings or player feedback.]"
       ] },
       { type: "heading", text: "Design Process" },
       { type: "subheading", text: "Spot the Wolf" },
-      { type: "text", text: "You have three ways to catch a wolf: have the sheep repeat a phrase after you, verify its ID against the database, and look closely for any sign of a wolf peeking out of its sheep costume. Each one asks for a different kind of attention (listening, checking records and looking), so no single habit is enough to catch every wolf.\n\n[Which check did players rely on most, and did you change anything because of it?]" },
+      { type: "text", text: "You have three ways to catch a wolf: have the sheep repeat a phrase after you, verify its ID against the database, and look closely for any sign of a wolf peeking out of its sheep costume. Each one asks for a different kind of attention (listening, checking records and looking), so no single habit is enough to catch every wolf.\n\nEvery wolf fails exactly one check. On its ID, a wolf might have a misspelled name or a number that's slightly off from the Flock Registry.\n\n[Which check did players rely on most, and did you change anything because of it?]" },
+      { type: "gallery", images: ["images/in-sheeps-clothing/fake-id.jpg", "images/in-sheeps-clothing/registry.jpg"] },
+      { type: "text", text: "Above: Wooly's ID says 018024D, but the Flock Registry says 018204D. Two digits are swapped, so this Wooly is a wolf." },
+      { type: "image", src: "images/in-sheeps-clothing/wolf-ear.png", width: 420, caption: "A wolf whose disguise is slipping: there's a dark wolf ear poking out of the wool." },
       { type: "gallery", images: ["images/in-sheeps-clothing/approach.jpg", "images/in-sheeps-clothing/story.jpg"] },
       { type: "subheading", text: "Raising the Stakes Over a Week" },
-      { type: "text", text: "One mistake can cost several sheep overnight, and the flock grows over the week, so every decision at the gate carries weight. [How the days get harder as the week goes on.]" },
+      { type: "text", text: "One mistake can cost several sheep overnight, and the flock grows over the week, so every decision at the gate carries weight.\n\nThe game runs over 7 nights, each a 5-minute shift. Wolves start out obvious and get subtler every night: how badly a wolf fails its check drops from 100% on the first night to 15% by the last. On the first nights a wolf can show two wolf parts, later only one, and from night three a wolf may wear another sheep's accessories instead." },
       { type: "subheading", text: "Scoping for Two Days" },
       { type: "text", text: "[What you cut or simplified to finish in two days, and what you'd add with more time.]" }
     ]
@@ -234,8 +260,9 @@ window.PROJECTS = [
     teamSize: "Team of 2",
     roles: "Team lead, Programming, Map Design, Game Design, 3D Art, Audio",
     dates: "48-hour Game Jam, 2026",
-    cover: "images/autumnpaintingcover.png",
-    hoverCover: "",
+    cover: "images/autumn-painting/cover.jpg",
+    hoverCover: "images/autumn-painting/hover.jpg",
+    engine: "Godot 4.6",
     links: [{ label: "Download on itch.io", url: "https://duckzi8.itch.io/autumn-painting" }],
     blocks: [
       { type: "heading", text: "Overview" },
@@ -244,18 +271,31 @@ window.PROJECTS = [
       { type: "heading", text: "Achievements" },
       { type: "list", items: [
         "Led a team of 2 to ship an online multiplayer game in 48 hours.",
-        "Built the game's Steam multiplayer, with public, private and local lobbies.",
+        "Built the game's Steam multiplayer, with public, private and local lobbies for up to 12 players.",
+        "Built a painting system with adjustable brushes, and a photo camera with zoom and 7 filters.",
         "Designed a park map inspired by Acadia National Park.",
         "[Add a result: jam placement, downloads, or Steam page wishlists.]"
       ] },
       { type: "heading", text: "Design Process" },
       { type: "subheading", text: "A Game Without Goals" },
       { type: "text", text: "There are no goals, just things to enjoy. You can place an easel and paint, pull out a camera and show photos from your album to other players, chat, customize your character and change the time of day. Every activity is something to share with the people around you, which keeps the focus on being together." },
-      { type: "gallery", images: ["images/autumn-painting/character.jpg", "images/autumn-painting/camera.jpg"] },
+      { type: "image", src: "images/autumn-painting/overlook.jpg", caption: "Exploring the park with a friend." },
+      { type: "subheading", text: "Painting" },
+      { type: "text", text: "Set an easel down anywhere and paint what's in front of you. Each brush can be tuned: how closely its dabs are spaced, how much paint it puts down, how much it blends with colors already on the canvas, how much it wobbles, and whether it tapers. New brushes are just image files dropped into a folder. Friends can paint on the same easel together." },
+      { type: "gallery", images: ["images/autumn-painting/easel.jpg", "images/autumn-painting/portrait.jpg"] },
+      { type: "subheading", text: "The Photo Camera" },
+      { type: "text", text: "The camera zooms from a wide angle to a close telephoto and has 7 filters: golden, crispy, black and white, sepia, vintage and film, plus none. Photos are saved to your own photos folder. Pick any saved photo or painting from your album and hold it up on a sign for everyone nearby to see." },
+      { type: "gallery", images: ["images/autumn-painting/camera.jpg", "images/autumn-painting/sepia.jpg"] },
+      { type: "subheading", text: "Characters" },
+      { type: "text", text: "Every player is a low-poly fox, with outfits like sweaters, a sweater vest and scarves. Character design was by Chloe Dresner." },
+      { type: "gallery", images: ["images/autumn-painting/character.jpg", "images/autumn-painting/fox-model.jpg"] },
       { type: "subheading", text: "Multiplayer" },
-      { type: "text", text: "I built the game's Steam infrastructure. Players can host a public lobby for anyone to join, a private one for invited friends, or a local one for solo play. [The hardest part of getting it working in 48 hours.]" },
+      { type: "text", text: "I built the game's Steam infrastructure. Players can host a public lobby for anyone to join, a private one for invited friends, or a local one for solo play, with up to 12 players. The host keeps the clock, so the whole park goes through dawn, day, dusk and night together. [The hardest part of getting it working in 48 hours.]" },
       { type: "subheading", text: "Bringing Acadia to the Map" },
-      { type: "text", text: "[What you took from Acadia National Park, and how you laid out the trails and views.]" }
+      { type: "text", text: "[What you took from Acadia National Park, and how you laid out the trails and views.]\n\nThe ground was sculpted with the Terrain3D plugin, and I wrote a small tool that generates the low-poly grass clumps scattered across it." },
+      { type: "image", src: "images/autumn-painting/meadow.jpg" },
+      { type: "subheading", text: "Wildlife" },
+      { type: "text", text: "Bunnies hop around the park, and each one reacts to the players around it: how close you are, how fast you're moving, and whether you're coming straight at it. They grow suspicious or start to trust you, and steer around obstacles and threats instead of running through them." }
     ]
   },
   {
