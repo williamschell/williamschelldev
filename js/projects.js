@@ -49,27 +49,17 @@
 window.SITE = {
   name: "William Schell",
   aboutTitle: "About Me",
-  about:
-    "Hello! My name is William Schell. I have been coding and making video games " +
-    "since I was just 12 years old! Ten years later, and I am much more vetted " +
-    "in the profession now. I am slated to graduate from Virginia Tech in May of " +
-     "2027 with a Bachelors in Computer Science. Below are some of the projects " +
-     "I have worked on during my time here!",
+  about: "Hello! My name is William Schell. I have been coding and making video games since I was just 12 years old! Ten years later, and I am much more vetted in the profession now. I am slated to graduate from Virginia Tech in May of 2027 with a Bachelors in Computer Science. I am currently pursuing Grad school to further my knowledge in design. Below are some of the projects I have worked on during my time here!",
   email: "williamschelldev@gmail.com",
-  cv: "",            // link to your CV / resume (Google Drive, PDF in /images, etc.) — leave "" to hide
+  cv: "",
   socials: [
-    // types with icons: linkedin, youtube, github, itch, email. Anything else shows a generic link icon.
     { type: "linkedin", url: "https://www.linkedin.com/in/william-schell/" },
-    { type: "itch",     url: "https://duckzi8.itch.io/" },
-    { type: "youtube",  url: "https://www.youtube.com/@your-handle" },
-    { type: "email",    url: "mailto:williamschelldev@gmail.com" }
+    { type: "itch", url: "https://duckzi8.itch.io/" },
+    { type: "youtube", url: "https://www.youtube.com/@your-handle" },
+    { type: "email", url: "mailto:williamschelldev@gmail.com" }
   ]
 };
-//--------------------------------------------------------------------------------
-//--------------------------------------------------------------------------------
-// GAMES GO HERE WOOOO
-//--------------------------------------------------------------------------------
-//--------------------------------------------------------------------------------
+
 window.PROJECTS = [
   {
     slug: "Poke Party",
@@ -99,12 +89,10 @@ window.PROJECTS = [
       ] },
       { type: "gallery", images: ["images/poke-party/maps/land_and_sea.png", "images/poke-party/maps/alola.png", "images/poke-party/maps/rayquaza_ascent.png"] },
       { type: "heading", text: "Design Process" },
-
       { type: "subheading", text: "The Board Game" },
       { type: "text", text: "Each round, everyone hits a dice block and hops around the board. Spaces give or take coins and start duels, Pokemon battles, wild catches, Move Shops, evolutions and gambles. Every one of the 9 boards has its own rules: on Land and Sea, 48 spaces spiral up a volcano to Groudon, who sells the Minior at the top; in the Safari Zone the Swords of Justice roam and block roads so you have to turn around; in the Celadon Game Corner a hidden Team Rocket lab opens for one player at a time.\n\nBlacephalon hosts as the announcer, reading every line aloud with a recorded sound per letter, with a different voice for each speaker." },
       { type: "video", src: "images/poke-party/videos/board_three_lakes.mp4", poster: "images/poke-party/posters/board_three_lakes.jpg", caption: "Three Lakes: rolling for turn order, hopping down to the board, and catching a wild Pokemon off a spin wheel." },
       { type: "gallery", images: ["images/poke-party/maps/celadon_game_corner.png", "images/poke-party/maps/legendary_raceway.png", "images/poke-party/maps/safari_zone.png"] },
-
       { type: "subheading", text: "66 Minigames, Shaped by Play-Tests" },
       { type: "text", text: "Minigames come in free-for-all, teams, pairs, 1 vs All, 2 vs All and 1v1 duel formats, and a roulette picks both the format and the game. Every batch of changes came out of a play session with friends. Fencing, a split-screen sword duel, was the clear favourite, while the Rhythm Fight duel was \"by far the most hated\", so I followed up with five new skill-based duels: Quick Draw, Jousting, Arm Wrestling, Archery and Volt Rally, all best-of-5.\n\nOther changes came the same way. Players rarely found the dice moves, so common moves were remapped to \"choose your roll\". Jousting confused people, so its controls were redesigned. Turn timers stressed people out, so they're now off by default." },
       { type: "video", src: "images/poke-party/videos/fencing.mp4", poster: "images/poke-party/posters/fencing.jpg", caption: "Fencing, the play-test favourite: a split-screen, over-the-shoulder 1v1 duel with directional swings and blocks." },
@@ -112,31 +100,25 @@ window.PROJECTS = [
       { type: "video", src: "images/poke-party/videos/cyclizar_bikes.mp4", poster: "images/poke-party/posters/cyclizar_bikes.jpg", caption: "Cyclizar Bikes: 4-way split-screen light-cycle survival." },
       { type: "video", src: "images/poke-party/videos/gengar_mansion.mp4", poster: "images/poke-party/posters/gengar_mansion.jpg", caption: "Gengar's Haunted Mansion: first-person co-op, where one partner turns and the other throws." },
       { type: "image", src: "images/poke-party/minigames_contact_sheet.jpg", caption: "All 66 minigames." },
-
       { type: "subheading", text: "Phones as Controllers" },
       { type: "text", text: "Every device goes through one input model, so gameplay code never knows whether a keyboard, gamepad, phone, bot or remote player is driving. Phones open pokeparty.club/c, type a 4-letter room code and connect through a relay I wrote on Cloudflare Workers and Durable Objects, with one Durable Object per room and a host secret so a dropped game keeps its room and its phones.\n\nThe relay measured 100-1000 ms of latency, which is far too slow for action games. So phones now upgrade to a direct WebRTC data channel to the game, around 5-20 ms, and keep the relay as an automatic fallback. Typing games switch the phone to a text box with its own keyboard, and the page blocks every browser zoom and gesture so two thumbs never zoom it mid-game." },
       { type: "gallery", images: ["images/poke-party/phone_join.png", "images/poke-party/phone_controller.png", "images/poke-party/phone_typing.png"] },
-
       { type: "subheading", text: "Remote Play" },
       { type: "text", text: "At pokeparty.club/v, a friend anywhere types the room code and watches the game's canvas and audio streamed peer-to-peer over WebRTC, with a fraction of a second of delay instead of the several seconds of a Discord stream. A Play button turns their keyboard or gamepad into a controller. Networks that block direct connections get TURN relay credentials minted on demand by the relay server, only for rooms with a live game." },
       { type: "image", src: "images/poke-party/viewer_join.png", caption: "The remote viewer: watch and play from anywhere with the room code." },
-
       { type: "subheading", text: "Real Pokemon Battles in the Browser" },
       { type: "text", text: "Battles run on the open-source Pokemon Showdown simulator, bundled into a JavaScript file that loads beside the WebAssembly build and talks to Godot through its JavaScript bridge. Desktop and editor builds use a stand-in engine written in GDScript with Showdown's own move and type data, so battles can be tested without a browser. Node scripts export Showdown's data for all 1,025 species and 851 moves into the game." },
       { type: "video", src: "images/poke-party/videos/poke_battle.mp4", poster: "images/poke-party/posters/poke_battle.jpg", caption: "Pokebattle: a 3D 1v1 battle driven by the Showdown engine." },
-
       { type: "subheading", text: "Data Over Code" },
       { type: "text", text: "Pokemon, moves, spaces, minigames and maps are all data, so adding content rarely needs engine code. Every line of text (1,122 of them) goes through one text bank, and every colour (478 named colours from the 46-colour Apollo palette) through one colour bank, so the game can be reworded or recoloured without touching code. Four editor tools rebuild the project from scratch, including ~290 sprite downloads, 15+ generated scenes and every data file, which is how I reconstructed it after the original was lost. It also means swapping in original creatures would be a data change, not a rewrite." },
-
       { type: "subheading", text: "Look and Feel on a Web Budget" },
       { type: "text", text: "The game renders at 640x360 with pixel-perfect scaling on Godot's WebGL 2 renderer. Worlds are 3D with 2D billboard sprites that hop, squash and breathe, each cropped to its visible pixels with a pivot at its feet so every Pokemon stands exactly on its ring. An automatic cel-shading and outline pass covers every plain prop, and a procedural backdrop system fills the horizon with forests, cities and cloud seas so no map ever shows empty void. Split-screen supports up to 10 players sharing one world." },
       { type: "video", src: "images/poke-party/videos/samurott_draw.mp4", poster: "images/poke-party/posters/samurott_draw.jpg", caption: "Samurott's Quick Draw: wait for the \"!\" and draw first, but watch out for Zoroark faking it." },
-
       { type: "text", text: "Credits: battle engine and fan-made Gen 6+ sprites from the Pokemon Showdown / Smogon community, sprite archive from PokeAPI, move sound effects from the Pokemon Reborn team. Videos are silent because the in-game music is from the official games." }
     ]
   },
   {
-    slug: "Bullet Ant",         // used in the URL: williamschell.dev/#example-game-one
+    slug: "Bullet Ant",
     title: "Bullet Ant",
     teamSize: "Solo",
     roles: "Game Design, Programming, 2D Art, Sound, Music",
@@ -144,9 +126,7 @@ window.PROJECTS = [
     cover: "images/bullet-ant/cover.jpg",
     hoverCover: "images/bullet-ant/hover.jpg",
     engine: "Godot 4.6",
-    links: [
-      { label: "Play on itch.io", url: "https://duckzi8.itch.io/bullet-ant" }
-    ],
+    links: [{ label: "Play on itch.io", url: "https://duckzi8.itch.io/bullet-ant" }],
     blocks: [
       { type: "heading", text: "Overview" },
       { type: "text", text: "Bullet Ant is a high score boss rush. The bug fusion king of Yardia has stolen your nest's queen, and you are a bullet ant with, well, bullets. His endless army of fused bug bosses stands in your way: survive as long as you can and push for the top of the leaderboard.\n\nI built it solo in 5 days for the Stop Killing Games Community Jam 2026, whose theme was High Score Chasers. It's still in development, and the planned Steam release aims for 4000+ boss combinations along with refined graphics, audio and music." },
@@ -228,30 +208,31 @@ window.PROJECTS = [
     cover: "images/in-sheeps-clothing/cover.jpg",
     hoverCover: "images/in-sheeps-clothing/hover.jpg",
     engine: "Godot 4.6",
+    tech: "Godot, Blender",
     links: [{ label: "View on itch.io", url: "https://duckzi8.itch.io/in-sheeps-clothing" }],
     blocks: [
       { type: "heading", text: "Overview" },
-      { type: "text", text: "Hello boss! You're a farmer keeping your flock safe. Every evening as you let your sheep in, several conniving wolves try to slip in with the herd, and one mistake can cost you several sheep overnight. Stay vigilant and watch your flock grow over the week.\n\nI made it in two days as a challenge to see how fast I could finish a game, like a game jam just for myself. I did the environment, gameplay, story and sound. The sheep and fox models were made by Chloe Dresner." },
-      { type: "image", src: "images/in-sheeps-clothing/checkpoint.jpg", caption: "Every visitor at the gate has to be checked before you let them in or turn them away." },
+      { type: "text", text: "Hello boss! You're a farmer keeping your flock safe. Every evening as you let your sheep in, several conniving wolves try to slip in with the herd. Any mistakes can cost you several sheep overnight. so stay vigilant. Watch your flock grow over the week and good luck!\n\nI made it in two days as a challenge to see how fast I could finish a game while still holding myself to a high standard of quality, like a game jam just for myself. I did the environment, gameplay, story and sound. The sheep and fox models were made by Chloe Dresner." },
+      { type: "image", src: "images/in-sheeps-clothing/checkpoint.jpg", caption: "Each \"sheep\" is given several ways to check if they are legit." },
       { type: "heading", text: "Achievements" },
       { type: "list", items: [
-        "Designed and finished a complete game in 2 days as a self-set challenge.",
-        "Created three separate ways to catch a wolf, each testing a different skill.",
-        "Wrote night-by-night dialogue for 11 named sheep, with a story that unfolds over the week.",
+        "Designed and finished a complete game in 2 days as a self-set challenge",
+        "Created three separate ways to catch a wolf, each testing a different skill",
+        "Wrote separate dialogue each day for 11 sheep, with 11 different branching stories that unfold over the week.",
         "Built the 3D farm environment, wrote the story and made the sound.",
-        "[Add a result: itch.io plays, ratings or player feedback.]"
+        "Though it didn't gain a lot of traction on Itch, it was well received in playtesting."
       ] },
       { type: "heading", text: "Design Process" },
-      { type: "subheading", text: "Spot the Wolf" },
-      { type: "text", text: "You have three ways to catch a wolf: have the sheep repeat a phrase after you, verify its ID against the database, and look closely for any sign of a wolf peeking out of its sheep costume. Each one asks for a different kind of attention (listening, checking records and looking), so no single habit is enough to catch every wolf.\n\nEvery wolf fails exactly one check. On its ID, a wolf might have a misspelled name or a number that's slightly off from the Flock Registry.\n\n[Which check did players rely on most, and did you change anything because of it?]" },
+      { type: "subheading", text: "Wolves" },
+      { type: "text", text: "There are three identifiers when checking to see if a \"sheep\" is really a wolf.\n1: Check the sheep's appearance first, if you catch any wolf parts peeking out, that's not your sheep.\n2: Check the directory. Each sheep carries an identification card, and you carry a flock registry. Check to make sure the ID's match for each sheep.\n3: Request a Baa. Hold 2 and speak into your microphone. If access to your microphone is working correctly, the sheep should be able to mimic you. If something sounds off, trust your gut.\nEvery wolf fails one of these three checks. When playtesting, I found that players were drawn towards the flock registry and ID checking since it was the easiest to tell the difference in. Because of this, I made it so the distortion on failing a Baa was more significant, and the wolf parts poked out of the sheep's model more when that was the tell." },
       { type: "gallery", images: ["images/in-sheeps-clothing/fake-id.jpg", "images/in-sheeps-clothing/registry.jpg"] },
-      { type: "text", text: "Above: Wooly's ID says 018024D, but the Flock Registry says 018204D. Two digits are swapped, so this Wooly is a wolf." },
-      { type: "image", src: "images/in-sheeps-clothing/wolf-ear.png", width: 420, caption: "A wolf whose disguise is slipping: there's a dark wolf ear poking out of the wool." },
+      { type: "text", text: "Above: Wooly's ID says 018024D, but the Flock Registry says 018204D." },
+      { type: "image", src: "images/in-sheeps-clothing/wolf-ear.png", width: 420, caption: "A wolf whose disguise is slipping." },
       { type: "gallery", images: ["images/in-sheeps-clothing/approach.jpg", "images/in-sheeps-clothing/story.jpg"] },
-      { type: "subheading", text: "Raising the Stakes Over a Week" },
-      { type: "text", text: "One mistake can cost several sheep overnight, and the flock grows over the week, so every decision at the gate carries weight.\n\nThe game runs over 7 nights, each a 5-minute shift. Wolves start out obvious and get subtler every night: how badly a wolf fails its check drops from 100% on the first night to 15% by the last. On the first nights a wolf can show two wolf parts, later only one, and from night three a wolf may wear another sheep's accessories instead." },
-      { type: "subheading", text: "Scoping for Two Days" },
-      { type: "text", text: "[What you cut or simplified to finish in two days, and what you'd add with more time.]" }
+      { type: "subheading", text: "Raising Stakes" },
+      { type: "text", text: "Any mistakes can cost you several sheep by the next day, so one mess up can be catastrophic. But I wanted players to fear letting wolves in for more than just the idea of losing the game. So I crafted character arcs for each sheep individually. The longer you keep each of them alive, the more that they can grow and reach their dreams each.\n\nThe game takes place over 7 nights, each night representing a 5 minute shift before night falls. Wolves start out obvious and try to get sneakier as the nights go on, switching tactics and disguises. Wolves get smarter as the nights go on, and appear more, so the player must be careful!" },
+      { type: "subheading", text: "Two Days" },
+      { type: "text", text: "Originally, I hadn't planned for this to be a timed project at all actually. I went into this with the mindset of making a silly, fun game off of an idea that I had when my friends and I were in class joking. So I made it, and I scoped it short since I have been so busy with other things in my life. That being said, I spent practically every waking hour for those two days working on this game and poured a lot of passion into it. Only after did I think: \"wow I just created a full game end to end in two days, I practically did a personal game jam.\"\n\nIf I were to put a price tag on this game in the future, I would add significantly more content, draw the sheep's stories out for an extra week or two, create custom UI instead of using Godot's default, and add more tells for a wolf. But right now, I am happy with it being accessible and free to the public. So as far as I am concerned, this game is currently finished." }
     ]
   },
   {
@@ -263,39 +244,43 @@ window.PROJECTS = [
     cover: "images/autumn-painting/cover.jpg",
     hoverCover: "images/autumn-painting/hover.jpg",
     engine: "Godot 4.6",
+    tech: "Godot, Blender",
     links: [{ label: "Download on itch.io", url: "https://duckzi8.itch.io/autumn-painting" }],
     blocks: [
       { type: "heading", text: "Overview" },
       { type: "text", text: "Autumn truly is a beautiful time of the year! Autumn Painting is a cozy, artsy multiplayer game set in a park inspired by Acadia National Park. Join friends or strangers, then go on a hike, chat, paint or take photos, and keep your eyes open for wildlife.\n\nWe made it for the Autumn Jam 2026, and a full release on Steam is planned with much more content. I led the team and did the programming, game design, map design and audio. Character design was by Chloe Dresner, and we shared the 3D art." },
-      { type: "image", src: "images/autumn-painting/painting.jpg", caption: "Set up an easel anywhere in the park and paint what you see." },
+      { type: "image", src: "images/autumn-painting/painting.jpg", caption: "You can set up an easel anywhere in the park and paint whatever you'd like!" },
       { type: "heading", text: "Achievements" },
       { type: "list", items: [
-        "Led a team of 2 to ship an online multiplayer game in 48 hours.",
-        "Built the game's Steam multiplayer, with public, private and local lobbies for up to 12 players.",
-        "Built a painting system with adjustable brushes, and a photo camera with zoom and 7 filters.",
-        "Designed a park map inspired by Acadia National Park.",
-        "[Add a result: jam placement, downloads, or Steam page wishlists.]"
+        "Led a team of 2 to ship an online multiplayer game in 48 hours",
+        "Built the game's Steam multiplayer, with public and private lobbies for up to 12 players",
+        "Built a painting system with adjustable brushes",
+        "Built a photo camera with zoom and 7 different filters",
+        "Handcrafted a park map inspired by Acadia National Park",
+        "While our game did not rank well for the game jam, our raw score was roughly a 4/5 stars with very positive feedback. The drawback was the game using Steam Relay and requiring the user to download it, which many Itch users prefer not to do."
       ] },
       { type: "heading", text: "Design Process" },
-      { type: "subheading", text: "A Game Without Goals" },
-      { type: "text", text: "There are no goals, just things to enjoy. You can place an easel and paint, pull out a camera and show photos from your album to other players, chat, customize your character and change the time of day. Every activity is something to share with the people around you, which keeps the focus on being together." },
+      { type: "subheading", text: "No Objectives" },
+      { type: "text", text: "As one of my most recent projects, this was a big design change from the previous works I had put out. The idea was to create a game with no objectives. While there are lots of mechanics you can do, nobody is forcing you to do any of it. You can place down an easel and paint whatever you want, take out your camera and take photos of whatever you'd like, show your photos to other players, watch nature, chat, customize your character and more! All the activities are built around socializing and doing stuff with the other players in your lobby." },
       { type: "image", src: "images/autumn-painting/overlook.jpg", caption: "Exploring the park with a friend." },
       { type: "subheading", text: "Painting" },
-      { type: "text", text: "Set an easel down anywhere and paint what's in front of you. Each brush can be tuned: how closely its dabs are spaced, how much paint it puts down, how much it blends with colors already on the canvas, how much it wobbles, and whether it tapers. New brushes are just image files dropped into a folder. Friends can paint on the same easel together." },
+      { type: "text", text: "Using Q, you can set an easel down anywhere and press E to enter paint mode. Each brush has several settings and can be adjusted for the following as well: brush size, how much paint it puts, how much it blends colors, what color you're using, how much it wobbles, etc. You can switch which side of the camera shows the Easel's UI, and press \"paint together\" to have 2 people paint on the same easel. Paintings can be loaded from and saved to your computer." },
       { type: "gallery", images: ["images/autumn-painting/easel.jpg", "images/autumn-painting/portrait.jpg"] },
-      { type: "subheading", text: "The Photo Camera" },
-      { type: "text", text: "The camera zooms from a wide angle to a close telephoto and has 7 filters: golden, crispy, black and white, sepia, vintage and film, plus none. Photos are saved to your own photos folder. Pick any saved photo or painting from your album and hold it up on a sign for everyone nearby to see." },
+      { type: "subheading", text: "Camera" },
+      { type: "text", text: "The camera has a zoom feature and 7 filters. Click to snap a photo while its out! Photos are saved to a photos folder as well when taken, and can be loaded back at any time. There are so many things to take a photo of in this beautiful world! Upload one to a canvas to use it as a reference photo." },
       { type: "gallery", images: ["images/autumn-painting/camera.jpg", "images/autumn-painting/sepia.jpg"] },
       { type: "subheading", text: "Characters" },
-      { type: "text", text: "Every player is a low-poly fox, with outfits like sweaters, a sweater vest and scarves. Character design was by Chloe Dresner." },
+      { type: "text", text: "Every player is a low-poly fox, with outfits like sweaters, a sweater vest and scarves. Characters can have their outfits, gender and voices fully customized through the looks menu. Character design was by Chloe Dresner." },
       { type: "gallery", images: ["images/autumn-painting/character.jpg", "images/autumn-painting/fox-model.jpg"] },
       { type: "subheading", text: "Multiplayer" },
-      { type: "text", text: "I built the game's Steam infrastructure. Players can host a public lobby for anyone to join, a private one for invited friends, or a local one for solo play, with up to 12 players. The host keeps the clock, so the whole park goes through dawn, day, dusk and night together. [The hardest part of getting it working in 48 hours.]" },
+      { type: "text", text: "I built the game's Steam infrastructure. Players can host a public lobby for anyone to join, a private one for invited friends, or a local one for solo play, with up to 12 players. Luckily I had spent the past two months prior to this Game Jam working on multiplayer projects on Godot. So when it came to this jam, I was well versed in the subject." },
       { type: "subheading", text: "Bringing Acadia to the Map" },
-      { type: "text", text: "[What you took from Acadia National Park, and how you laid out the trails and views.]\n\nThe ground was sculpted with the Terrain3D plugin, and I wrote a small tool that generates the low-poly grass clumps scattered across it." },
-      { type: "image", src: "images/autumn-painting/meadow.jpg" },
+      { type: "text", text: "I used actual real life photos of Acadia when designing the park. My family was actually in Acadia Park during the development of this game, so were able to supply me with reference photos as I needed. I used the big picture of Acadia to design the big picture of the park in game. However, I freestyled to what felt best for the game when designing the trails and layout of trees and openings.\nThe ground was sculpted with the Terrain3D plugin." },
+      { type: "image", src: "images/autumn-painting/meadow.jpg", caption: "Acadia Park, in game." },
       { type: "subheading", text: "Wildlife" },
-      { type: "text", text: "Bunnies hop around the park, and each one reacts to the players around it: how close you are, how fast you're moving, and whether you're coming straight at it. They grow suspicious or start to trust you, and steer around obstacles and threats instead of running through them." }
+      { type: "text", text: "Bunnies hop around the park and react to nearby players. They react smartly to obstacles and try to path find back to their dens. Deer are the next feature to be added and are already modeled!" },
+      { type: "subheading", text: "The Future for Autumn Painting" },
+      { type: "text", text: "I actually believe to have a bright future for this project! I have plans to rename it, remodel the wildlife, and add in deer. This will go alongside a few other features I have planned for the project such as: collecting leaves, star gazing/telescopes, birds/birdwatching, instruments, intricate trails and signposts to display trail maps and players paintings. I would use the steam community features to display the most liked community photos onto the boards around the map. " }
     ]
   },
   {
@@ -307,24 +292,27 @@ window.PROJECTS = [
     cover: "images/anoddcasecover.png",
     hoverCover: "",
     engine: "Godot",
+    tech: "Godot",
     links: [{ label: "Play on itch.io", url: "https://duckzi8.itch.io/odd-crimes" }],
     blocks: [
       { type: "heading", text: "Overview" },
-      { type: "text", text: "The year is 3050. You're a detective in the city, and after a rough last year, the only cases you get are the ones deemed too silly for anyone else to handle. They have no clue how serious they truly are.\n\nAn Odd Case is an online multiplayer shooter that runs in the browser on an always-on server, so anyone can hop in at any time. I made it solo in Godot for the VTGDC Fall 2026 jam. Music and sounds were either recorded by me or downloaded for free from Pixabay." },
+      { type: "text", text: "The year is 3050. You're a detective in the city, and after a rough last year, the only cases you get are the ones deemed too silly for anyone else to handle. They have no clue how serious they truly are.\n\nAn Odd Case is an online multiplayer incremental roguelike shooter that runs in the browser on an always-on server, so anyone can hop in at any time. I made it solo in Godot for the VTGDC Fall 2026 jam. Music and sounds were either recorded by me or downloaded for free from Pixabay." },
       { type: "heading", text: "Achievements" },
       { type: "list", items: [
-        "Built an online multiplayer shooter that runs in the browser on an always-on server.",
-        "Designed a server-wide boss fight that every player chips away at together across sessions.",
-        "Wrote about 70% of the code new for the jam while losing most of a day to other commitments.",
-        "[Add a result: jam placement, number of players, or bosses defeated.]"
+        "Built an online multiplayer shooter that runs in the browser on an always-on server",
+        "Designed a server-wide boss fight that every player chips away at together across several separate sessions",
+        "Able to reuse code from past projects since I was on a time crunch for the jam from other commitments to Marching Band.",
+        "I was ranked 6th in this Game Jam and had two bosses defeated over the course of the jam."
       ] },
       { type: "heading", text: "Design Process" },
-      { type: "subheading", text: "A Shared Boss Fight" },
-      { type: "text", text: "The whole server works together over time to defeat a boss. It's meant to take a while, with players chipping away at it across sessions, and there's always another boss behind it. Players vote on a lead at the job board in their office, then head out to take it on. Because the server is always on, progress keeps going even when you log off." },
-      { type: "subheading", text: "Scarce Ammo, Forced Teamwork" },
-      { type: "text", text: "Everyone gets a minimal number of bullets per round, which makes teamwork crucial: nobody can carry a fight alone. The game is still playable when nobody else is online, and you can always just chat with friends." },
-      { type: "subheading", text: "Working Under a Time Crunch" },
-      { type: "text", text: "I was unable to work on the game for much of the jam's Saturday, so I repurposed some code from older projects and wrote about 70% of the code new for this one. [What you cut to make the deadline.]" }
+      { type: "subheading", text: "Shared Boss Health" },
+      { type: "text", text: "The whole server works together over time to defeat a boss. It's meant to take a while, with players chipping away at it across sessions. Once the boss is defeated, it'll spawn in a new boss that's harder to beat for players to go at it again. Players vote on a lead at the job board in their office, then head out to take it on. Because the server is always on, progress keeps going even when you log off, and can be picked up by any other player at any time." },
+      { type: "subheading", text: "Forcing Teamwork" },
+      { type: "text", text: "Everyone gets a very small number of bullets per round, which makes teamwork crucial.  The game is still playable when nobody else is online and there is a chat built into the game for communication. The idea is to communicate how you will divide your bullets with your team, but if you fail to do so or are playing alone, you can use your knife as a backup option." },
+      { type: "subheading", text: "Silly Mechanic" },
+      { type: "text", text: "Using Godot's recording audio bus, I was able to make a silly mechanic where players can record what their guns sound like, and that sound is played to all players when their gun is shot. This was a last minute fun addition, and actually has a practical use of knowing which teammate used a bullet and when they did so." },
+      { type: "subheading", text: "Other Commitments" },
+      { type: "text", text: "This Game Jam took place over a weekend and I was unable to work on the game for much of the jam's Saturday since I had to march in the Virginia Tech Marching Virginias for the football game. So I repurposed some code from older projects and wrote about 70% of the code new for this one." }
     ]
   },
   {
@@ -335,6 +323,8 @@ window.PROJECTS = [
     dates: "3 Day Game Jam",
     cover: "images/miracover.jpg",
     hoverCover: "",
+    engine: "Godot 4",
+    tech: "Godot 4, Blender, LMMS",
     links: [{ label: "Download on itch.io", url: "https://duckzi8.itch.io/mira" }],
     blocks: [
       { type: "heading", text: "Overview" },
@@ -342,38 +332,21 @@ window.PROJECTS = [
       { type: "gallery", images: ["images/mira/street.jpg", "images/mira/alley.jpg", "images/mira/lamp.jpg"] },
       { type: "heading", text: "Achievements" },
       { type: "list", items: [
-        "Made my first 3D game solo in 3 days, including the world, story and code.",
-        "Composed an original soundtrack for the game.",
-        "Built an explorable 3D open world focused on atmosphere and storytelling.",
-        "[Add a result: jam placement, downloads or ratings.]"
+        "My first 3D game solo in 3 days. Doing all the art, writing, music and code myself",
+        "Composed an original soundtrack",
+        "Built an explorable 3D open world focused on atmosphere and storytelling",
+        "Ranked 8th in the VIC Jam 2026 in the overall category"
       ] },
       { type: "heading", text: "Design Process" },
-      { type: "subheading", text: "Atmosphere First" },
-      { type: "text", text: "As my first 3D game, I focused on atmosphere and storytelling rather than complex mechanics. [How lighting, music and the city's layout set the mood.]" },
-      { type: "subheading", text: "Telling Rea's Story" },
-      { type: "text", text: "[How the story is told as you explore: dialogue, objects, places.]" },
-      { type: "subheading", text: "Looking Back" },
-      { type: "text", text: "I hope to give Mira a complete art and music overhaul one day. [What you learned here that you used in later 3D games.]" }
+      { type: "subheading", text: "First Game" },
+      { type: "text", text: "Up to this point, I had experience in working on 3D games in short demos I had created before, so was well versed in blender. However, I hadn't dived too deep into the coding side, so I focused on storytelling, art and lighting to carry the game. I used a cryptic poem at the beginning to draw the reader, with a payoff at the end revealing its true meaning as you pay attention to the story. The story was told through the main mechanic, that being reading memories of your neighbors to find out what happened to your mother." },
+      { type: "subheading", text: "Telling the Story" },
+      { type: "text", text: "The story here is told through the very essence of the game, through its main mechanic. On the planet Rema, the rain itself allows you to listen to memories, a habit you picked up from your own mother.  As you travel around and listen to your neighbors memories throughout the city, you learn more about your mother and what happened to her. The world was carefully created for two things: being able to see what door you can read from next (signified by the glowing light outside of it) and ability to run away from guards and their set routes." },
+      { type: "subheading", text: "Revision Plans" },
+      { type: "text", text: "I hope to give Mira a complete art and music overhaul one day. As well as add some new mechanics that I have in store for it. I really like the story and message I tried to send with this game, and knowing what I do now about programming I feel I could make it much more fun. I learned how to scope myself better regarding games for future jams. This translates to every aspect of scoping for video games, since now I know realistic timelines when planning out new games." }
     ]
   }
 ];
-
-
-
-
-
-
-
-
-
-
-
-//--------------------------------------------------------------------------------
-//--------------------------------------------------------------------------------
-// SOFTWARE GO HERE WOOOO
-//--------------------------------------------------------------------------------
-//--------------------------------------------------------------------------------
-
 
 window.SOFTWARE = [
   {
@@ -415,8 +388,8 @@ window.SOFTWARE = [
     summary: "A daily drawing challenge.",
     teamSize: "Solo",
     roles: "Design, Programming",
-    tech: "JavaScript, Canvas, Supabase",
     cover: "images/splotchlecover.png",
+    tech: "JavaScript, Canvas, Supabase",
     links: [{ label: "Open Splotchle", url: "splotchle/" }],
     blocks: [
       { type: "heading", text: "Overview" },
@@ -448,8 +421,8 @@ window.SOFTWARE = [
     summary: "A daily short story challenge with one prompt for everyone.",
     teamSize: "Solo",
     roles: "Design, Programming, Writing",
-    tech: "JavaScript, Supabase",
     cover: "images/novlecover.png",
+    tech: "JavaScript, Supabase",
     links: [{ label: "Open Novle", url: "novle/" }],
     blocks: [
       { type: "heading", text: "Overview" },
@@ -474,9 +447,9 @@ window.SOFTWARE = [
     summary: "One page for all your daily games, with streaks and leaderboards.",
     teamSize: "Solo",
     roles: "Design, Programming",
-    tech: "JavaScript, Supabase",
     dates: "November 2026",
     cover: "",
+    tech: "JavaScript, Supabase",
     links: [{ label: "Open Streakle", url: "gametracker/" }],
     blocks: [
       { type: "heading", text: "Overview" },
@@ -503,8 +476,8 @@ window.SOFTWARE = [
     summary: "A 3D map and codex for building a fictional universe.",
     teamSize: "Solo",
     roles: "Design, Programming",
-    tech: "JavaScript, three.js",
     cover: "images/worldbuildercover.png",
+    tech: "JavaScript, three.js",
     links: [{ label: "Open Worldbuilder", url: "worldbuilder/" }],
     blocks: [
       { type: "heading", text: "Overview" },
