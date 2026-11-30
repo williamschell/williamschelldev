@@ -61,10 +61,10 @@
 window.SITE = {
   name: "William Schell",
   aboutTitle: "About Me",
-  about: "Hello! My name is William Schell. I have been coding and making video games since I was just 12 years old! Ten years later, and I am much more vetted in the profession now. I am slated to graduate from Virginia Tech in May of 2027 with a Bachelors in Computer Science. I am currently pursuing Grad school to further my knowledge in design. Below are some of the projects I have worked on during my time here!",
+  about: "Hello! My name is William Schell. I am slated to graduate from Virginia Tech in May of 2027 with a Bachelors in Computer Science. I am currently pursuing Grad school to further my knowledge in design, as well as further study accessibility in video games, specifically when it comes to optic nerve hypoplasia. Below are some of the projects I have worked on during my time here!",
   email: "williamschelldev@gmail.com",
   cv: "",
-  resumeGrad: "",
+  resumeGrad: "images/resume/William_Schell_Resume_Grad_School.pdf",
   resumeJob: "images/resume/William_Schell_Resume_Job.pdf",
   socials: [
     { type: "linkedin", url: "https://www.linkedin.com/in/william-schell/" },
