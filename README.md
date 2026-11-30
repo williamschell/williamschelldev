@@ -5,12 +5,12 @@ A static portfolio site. It has no build step and no framework: just HTML, CSS a
 ```
 index.html        page shell (rarely edited)
 css/style.css     all styling; colors and fonts are at the top under :root
-js/projects.js    ← ALL YOUR CONTENT: name, bio, socials, and the game and software lists
+js/projects.js    ← ALL YOUR CONTENT: name, bio, socials, the game and software lists, art and music
 js/site.js        renders the grid and project pages (no need to edit)
 edit.html         the in-browser editor for js/projects.js (see below)
 preview.html      the site with a draft swapped in, shown inside edit.html
 editor/           the editor's own code and styles
-images/           put project images here, one folder per project
+images/           put project images here, one folder per project (art in images/art, music in images/music)
 CNAME             tells GitHub Pages to serve this at williamschell.dev
 ```
 
@@ -21,9 +21,10 @@ Open `williamschell.dev/edit.html`, or `edit.html` straight from this folder. It
 - **Left:** `js/projects.js` as code. Type or paste into it, and the right side updates as you type.
 - **Right:** the real site showing your draft. With **Click to edit** on, click any text and type, like a Word doc: titles, paragraphs (Enter starts a new one), bullets, captions, and the detail lines under the title. Hover over a block for buttons to move, delete, change its image or video, or add a new block below it.
 - **Project details** covers what isn't text on the page: slug, cover images, button links, order, hiding and deleting. **About & links** covers your name, About Me, email, CV and socials. **+ Game** and **+ Software** start a new project from the usual template.
+- **+ Art** and **+ Music** add an entry to the Art or Music page. **Choose file…** picks an image, a `.glb` 3D model or an audio file from your computer and shows it in the preview straight away. On the Art or Music page, hover an entry to move, edit or delete it, and click its title or caption to type.
 - **Tablet** and **Phone** show the page at those widths.
 - Your draft saves itself in this browser as you go, so you can close the tab and come back to it.
-- **Publish** copies the finished file and opens GitHub's editor for `js/projects.js`. Paste over everything and commit, and the site updates about a minute later. Upload any new images to `images/` first.
+- **Publish** copies the finished file and opens GitHub's editor for `js/projects.js`. Paste over everything and commit, and the site updates about a minute later. Upload any new images to `images/` first. Publish lists any art or music files you picked, with a link to upload each folder.
 
 **Why strangers can't change your site:** the editor only ever changes a draft in the browser it's open in. Someone else who opens `edit.html` just gets their own throwaway copy. The live site is files on GitHub, and only your GitHub login can change them.
 
@@ -41,6 +42,16 @@ To hide a project without deleting it, add `hidden: true`.
 ## Adding software
 
 The same steps, but add the entry to the `window.SOFTWARE` list in `js/projects.js`. It appears on the Software page at `williamschell.dev/#software`, and its own page is at `williamschell.dev/#<slug>`. To link to an app hosted in this repo, use a relative URL like `splotchle/`. Entries can also have a one-line `summary` for the card.
+
+## Art and music
+
+The **Art** page (`#art`) shows 2D art in a grid and 3D models in a viewer you can spin; click any piece to see it full size. The **Music** page (`#music`) lists tracks with a player. Each page stays out of the menu until it has something in it.
+
+Add entries with **+ Art** / **+ Music** in the editor, or by hand in the `window.ART` and `window.MUSIC` lists at the bottom of `js/projects.js` (the format is in the comment at the top of that file). Use `.glb` for 3D models: a single file with its textures inside. GitHub's web upload takes files up to 25 MB.
+
+## Resume
+
+The **Resume** page (`#resume`) shows your resume PDFs, with a tab for the grad school version and one for the job version. In the editor, open **About & links** and use **Choose PDF…** for each one, then upload the PDFs to `images/resume/` (Publish lists them). A tab only appears once its PDF is set, and the page stays out of the menu until at least one is.
 
 ## Previewing locally
 

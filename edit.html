@@ -26,6 +26,8 @@
       <button id="details" title="Title, roles, dates, cover image, buttons, hide or delete">Project details</button>
       <button id="new-game">+ Game</button>
       <button id="new-software">+ Software</button>
+      <button id="new-art" title="Add a 2D image or a 3D model to the Art page">+ Art</button>
+      <button id="new-music" title="Add a track to the Music page">+ Music</button>
       <button id="site-settings" title="Your name, About Me text, email, CV and social links">About &amp; links</button>
     </div>
 
@@ -105,6 +107,41 @@
     </form>
   </dialog>
 
+  <!-- Art / music entry -->
+  <dialog id="dlg-item">
+    <form method="dialog" id="item-form">
+      <div class="dlg-head">
+        <h2 id="item-heading">Art</h2>
+        <p id="item-help"></p>
+      </div>
+      <div class="dlg-body grid2">
+        <label class="full" data-for="ART">Kind
+          <select name="type">
+            <option value="image">2D art (an image: .png, .jpg, .gif, .webp)</option>
+            <option value="model">3D model (a .glb file, shown in a viewer you can spin)</option>
+          </select>
+        </label>
+        <label class="full">Title<input name="title" placeholder="Fox character"></label>
+        <label class="full">File <small id="src-hint"></small>
+          <span class="pick"><input name="src" required placeholder="images/art/fox.glb"><button type="button" data-pick="src">Choose file&hellip;</button></span>
+        </label>
+        <label class="full" data-for="MUSIC">Cover image <small>optional</small>
+          <span class="pick"><input name="cover" placeholder="images/music/cover.png"><button type="button" data-pick="cover">Choose file&hellip;</button></span>
+        </label>
+        <label class="full">Caption <small>optional</small><textarea name="caption" rows="2"></textarea></label>
+        <label>Date <small>optional</small><input name="date" placeholder="October 2026"></label>
+        <label class="check"><input type="checkbox" name="hidden"> Hidden (keep it off the live site)</label>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" data-do="delete" class="danger">Delete</button>
+        <span class="spacer"></span>
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="save" class="primary">Save</button>
+      </div>
+    </form>
+    <input type="file" id="item-file" hidden>
+  </dialog>
+
   <!-- About & links -->
   <dialog id="dlg-site">
     <form method="dialog" id="site-form">
@@ -114,11 +151,16 @@
         <label>About heading<input name="aboutTitle" placeholder="About Me"></label>
         <label class="full">About text<textarea name="about" rows="5"></textarea></label>
         <label>Email <small>shown in the footer</small><input name="email"></label>
-        <label>CV link <small>empty hides it</small><input name="cv"></label>
+        <label>CV link <small>old menu link; the Resume page replaces it</small><input name="cv"></label>
+        <label class="full">Grad school resume (PDF) <small>shown on the Resume page; goes in images/resume/</small>
+          <span class="pick"><input name="resumeGrad" placeholder="images/resume/grad-school.pdf"><button type="button" data-pick-site="resumeGrad">Choose PDF&hellip;</button></span></label>
+        <label class="full">Job resume (PDF) <small>shown on the Resume page; goes in images/resume/</small>
+          <span class="pick"><input name="resumeJob" placeholder="images/resume/job.pdf"><button type="button" data-pick-site="resumeJob">Choose PDF&hellip;</button></span></label>
         <label class="full">Social links <small>one per line: type | link. Types with icons: linkedin, youtube, github, itch, email</small><textarea name="socials" rows="5"></textarea></label>
       </div>
       <div class="dlg-foot"><span class="spacer"></span><button value="cancel" formnovalidate>Cancel</button><button value="save" class="primary">Save</button></div>
     </form>
+    <input type="file" id="site-file" accept="application/pdf,.pdf" hidden>
   </dialog>
 
   <!-- Publish -->
@@ -129,7 +171,8 @@
     </div>
     <div class="dlg-body">
       <ol class="steps">
-        <li><b>Added new images or videos?</b> Upload them into the <code>images</code> folder first: <a id="upload-link" target="_blank" rel="noopener">upload on GitHub &rarr;</a></li>
+        <li><b>Added new images or videos?</b> Upload them into the <code>images</code> folder first: <a id="upload-link" target="_blank" rel="noopener">upload on GitHub &rarr;</a>
+          <div id="pending-uploads" hidden></div></li>
         <li><button id="copy-open" class="primary">Copy the file &amp; open GitHub</button><br>In GitHub's editor, select everything (<kbd>Ctrl</kbd>+<kbd>A</kbd>), paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>), then click <b>Commit changes</b>.</li>
         <li>The site updates about a minute later.</li>
       </ol>

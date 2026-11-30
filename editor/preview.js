@@ -22,7 +22,7 @@
   // Otherwise it's typing, sent after a short pause.
   function sendData(now) {
     clearTimeout(sendTimer);
-    const go = step => post({ type: "update", step, data: { SITE: window.SITE, PROJECTS: window.PROJECTS, SOFTWARE: window.SOFTWARE } });
+    const go = step => post({ type: "update", step, data: { SITE: window.SITE, PROJECTS: window.PROJECTS, SOFTWARE: window.SOFTWARE, ART: window.ART || [], MUSIC: window.MUSIC || [] } });
     if (now) go(true); else sendTimer = setTimeout(() => go(false), 250);
   }
   function rerender(focusIndex, selectText) {
@@ -40,12 +40,22 @@
       window.SITE = m.data.SITE;
       window.PROJECTS = m.data.PROJECTS;
       window.SOFTWARE = m.data.SOFTWARE;
+      window.ART = m.data.ART || [];
+      window.MUSIC = m.data.MUSIC || [];
+      window.SiteRender(true);
+    } else if (m.type === "files") {
+      // Files picked in the editor but not uploaded yet: show them from this computer.
+      window.LOCAL_FILES = window.LOCAL_FILES || {};
+      Object.entries(m.files || {}).forEach(([path, file]) => {
+        if (window.LOCAL_FILES[path]) URL.revokeObjectURL(window.LOCAL_FILES[path]);
+        window.LOCAL_FILES[path] = URL.createObjectURL(file);
+      });
       window.SiteRender(true);
     } else if (m.type === "mode") {
       editing = !!m.edit;
       window.SHOW_HIDDEN = editing;
       document.body.classList.toggle("ed-editing", editing);
-      hideTools(); closeMenu();
+      hideTools(); hideItemTools(); closeMenu();
       window.SiteRender(true);
     } else if (m.type === "goto") {
       const hash = m.hash || "";
@@ -57,7 +67,7 @@
 
   window.addEventListener("site:render", () => {
     post({ type: "page", hash: decodeURIComponent(location.hash.replace(/^#\/?/, "")), list: app.dataset.list, index: app.dataset.index });
-    hideTools(); closeMenu();
+    hideTools(); hideItemTools(); closeMenu();
     if (editing) decorate();
   });
 
@@ -118,6 +128,8 @@
   ];
 
   function decorate() {
+    const l = app.dataset.list;
+    if (l === "ART" || l === "MUSIC") return decorateItems(l);
     const p = current();
     if (!p) {
       const h1 = app.querySelector(".masthead h1"), para = app.querySelector(".masthead p");
@@ -167,6 +179,97 @@
     add.firstChild.addEventListener("click", e => openMenu(p.blocks ? p.blocks.length : 0, e.currentTarget));
     app.querySelector(".project-blocks").after(add);
   }
+
+  /* ---------- art and music pages ---------- */
+  const ITEM_NAMES = { ART: ["art", "Add art (image or 3D model)"], MUSIC: ["track", "Add a track"] };
+
+  function decorateItems(list) {
+    const items = window[list] = window[list] || [];
+    const introEl = app.querySelector("[data-intro]");
+    if (introEl) field(introEl, window.SITE, introEl.dataset.intro, { optional: true, ph: "Optional: a line about this page" });
+
+    app.querySelectorAll("[data-item]").forEach(el => {
+      const it = items[+el.dataset.item];
+      if (!it) return;
+      const q = s => el.querySelector(s);
+      const title = q(".art-title, .track-title"), cap = q(".art-caption, .track-caption"), date = q(".art-date, .track-date");
+      if (title) field(title, it, "title", { ph: list === "ART" ? "Title" : "Track title" });
+      if (cap) field(cap, it, "caption", { optional: true, ph: "Caption (optional)" });
+      if (date) field(date, it, "date", { optional: true, ph: "Date (optional)" });
+      if (it.hidden) {
+        const tag = document.createElement("div");
+        tag.className = "ed-hidden-tag";
+        tag.textContent = "Hidden";
+        el.prepend(tag);
+      }
+    });
+
+    const add = document.createElement("div");
+    add.className = "ed-addend ed-additem";
+    add.innerHTML = `<button type="button">+ ${ITEM_NAMES[list][1]}</button>`;
+    add.firstChild.addEventListener("click", () => post({ type: "add-item", list }));
+    app.append(add);
+  }
+
+  const itemTools = document.createElement("div");
+  itemTools.className = "ed-tools";
+  itemTools.innerHTML =
+    '<button data-act="up" title="Move earlier">← Earlier</button>' +
+    '<button data-act="down" title="Move later">Later →</button>' +
+    '<button data-act="edit" title="Change the file, type or hide it">Edit…</button>' +
+    '<button data-act="del" title="Delete">Delete</button>';
+  document.body.append(itemTools);
+  let curItem = null, itemTimer = null;
+
+  function showItemTools(el) {
+    if (curItem !== el) { curItem?.classList.remove("ed-cur"); curItem = el; el.classList.add("ed-cur"); }
+    itemTools.style.display = "flex";
+    const r = el.getBoundingClientRect();
+    itemTools.style.top = Math.max(4, r.top + scrollY - itemTools.offsetHeight - 6) + "px";
+    itemTools.style.left = Math.max(4, r.right + scrollX - itemTools.offsetWidth) + "px";
+  }
+  function hideItemTools() {
+    itemTools.style.display = "none";
+    curItem?.classList.remove("ed-cur");
+    curItem = null;
+  }
+  document.addEventListener("mouseover", e => {
+    if (!editing) return;
+    if (e.target.closest(".ed-tools")) { clearTimeout(itemTimer); return; }
+    const el = e.target.closest("[data-item]");
+    if (el) { clearTimeout(itemTimer); showItemTools(el); }
+    else if (curItem && !curItem.contains(document.activeElement)) { clearTimeout(itemTimer); itemTimer = setTimeout(hideItemTools, 500); }
+  });
+  document.addEventListener("focusin", e => {
+    const el = editing && e.target.closest?.("[data-item]");
+    if (el) showItemTools(el);
+  });
+  itemTools.addEventListener("mousedown", e => e.preventDefault());
+  itemTools.addEventListener("click", e => {
+    const act = e.target.closest("button")?.dataset.act;
+    const list = app.dataset.list;
+    if (!act || !curItem || (list !== "ART" && list !== "MUSIC")) return;
+    const items = window[list], i = +curItem.dataset.item, it = items[i];
+    // Art shows models and 2D art in separate sections, so move past entries of the other kind.
+    const same = x => list !== "ART" || (x.type === "model") === (it.type === "model");
+    if (act === "up" || act === "down") {
+      const step = act === "up" ? -1 : 1;
+      let j = i + step;
+      while (j >= 0 && j < items.length && !same(items[j])) j += step;
+      if (j < 0 || j >= items.length) return;
+      items.splice(i, 1);
+      items.splice(j, 0, it);
+      sendData(true); window.SiteRender(true);
+      const moved = app.querySelector(`[data-item="${j}"]`);
+      if (moved) { moved.scrollIntoView({ block: "nearest", behavior: "smooth" }); showItemTools(moved); }
+    } else if (act === "edit") {
+      post({ type: "edit-item", list, index: i });
+    } else if (act === "del") {
+      items.splice(i, 1);
+      hideItemTools();
+      sendData(true); window.SiteRender(true);
+    }
+  });
 
   // Formatting shortcuts would be lost on save, and links shouldn't open while editing.
   document.addEventListener("keydown", e => {

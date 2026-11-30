@@ -34,12 +34,17 @@
     if (m.type === "ready") {
       const first = !previewReady;
       previewReady = true;
-      if (!first) return;
+      if (!first) { if (Object.keys(localFiles).length) post({ type: "files", files: localFiles }); return; }
       post({ type: "mode", edit: editMode });
       sendData();
       if (page.hash) post({ type: "goto", hash: page.hash });
+      if (Object.keys(localFiles).length) post({ type: "files", files: localFiles });
     } else if (m.type === "update") {
       commit(m.data, { send: false, step: !!m.step });
+    } else if (m.type === "add-item") {
+      openItem(m.list, -1);
+    } else if (m.type === "edit-item") {
+      openItem(m.list, +m.index);
     } else if (m.type === "page") {
       page = m;
       sessionStorage.setItem(PAGE_KEY, m.hash || "");
@@ -139,6 +144,7 @@
       const group = (label, list) => list.length
         ? `<optgroup label="${label}">${list.map(p => opt(p.slug || "", (p.title || p.slug || "Untitled") + (p.hidden ? " (hidden)" : ""))).join("")}</optgroup>` : "";
       sel.innerHTML = opt("", "Home (Games)") + opt("software", "Software page") +
+        opt("art", "Art page") + opt("music", "Music page") + opt("resume", "Resume page") +
         group("Games", data.PROJECTS) + group("Software", data.SOFTWARE);
     }
     sel.value = page.hash || "";
@@ -163,7 +169,7 @@
       return await new Promise(resolve => {
         const s = document.createElement("script");
         s.src = FILE + "?t=" + Date.now();
-        s.onload = () => resolve(F.serialize({ SITE: window.SITE, PROJECTS: window.PROJECTS, SOFTWARE: window.SOFTWARE || [] }, F.DEFAULT_HEADER));
+        s.onload = () => resolve(F.serialize({ SITE: window.SITE, PROJECTS: window.PROJECTS, SOFTWARE: window.SOFTWARE || [], ART: window.ART || [], MUSIC: window.MUSIC || [] }, F.DEFAULT_HEADER));
         s.onerror = () => resolve(null);
         document.head.append(s);
       });
@@ -292,6 +298,7 @@
   $("#upload-link").href = `${REPO}/upload/${BRANCH}/images`;
   $("#publish").addEventListener("click", () => {
     if (!$("#error").hidden && !confirm("The code has a mistake in it right now. Publish it anyway? (The site would break.)")) return;
+    pendingUploads();
     $("#dlg-publish").showModal();
   });
   $("#copy-open").addEventListener("click", async () => {
@@ -321,7 +328,7 @@
     const f = detailsForm.elements;
     const slug = f.slug.value.trim();
     const clash = [...data.PROJECTS, ...data.SOFTWARE].some(x => x !== p && x.slug === slug);
-    if (clash || slug === "software") return toast(`Not saved: another page already uses the slug "${slug}".`);
+    if (clash || F.RESERVED.includes(slug)) return toast(`Not saved: another page already uses the slug "${slug}".`);
     FIELDS.forEach(k => {
       const v = f[k].value.trim();
       if (v || k === "cover") p[k] = v; else delete p[k];
@@ -359,7 +366,7 @@
     if (!data) return;
     const title = (prompt(`Name of the new ${list === "PROJECTS" ? "game" : "software project"}:`) || "").trim();
     if (!title) return;
-    const taken = new Set([...data.PROJECTS, ...data.SOFTWARE].map(p => p.slug).concat("software"));
+    const taken = new Set([...data.PROJECTS, ...data.SOFTWARE].map(p => p.slug).concat(F.RESERVED));
     let slug = title, n = 2;
     while (taken.has(slug)) slug = `${title} ${n++}`;
     data[list].unshift(F.template(list, title, slug));
@@ -369,9 +376,119 @@
   $("#new-game").addEventListener("click", () => newProject("PROJECTS"));
   $("#new-software").addEventListener("click", () => newProject("SOFTWARE"));
 
+  /* ---------- art and music entries ---------- */
+  // Files picked from this computer, by the path they'll have on the site. They show in the
+  // preview straight away; they reach the live site when you upload them to that path on GitHub.
+  const localFiles = {};
+  const FOLDER = { ART: "images/art/", MUSIC: "images/music/" };
+  const itemDlg = $("#dlg-item"), itemForm = $("#item-form"), itemFile = $("#item-file");
+  const ITEM_FIELDS = ["title", "src", "cover", "caption", "date"];
+  let itemCtx = null, pickTarget = null;
+
+  function openItem(list, index) {
+    if (!data) return;
+    const it = index >= 0 ? data[list][index] : null;
+    if (index >= 0 && !it) return;
+    itemCtx = { list, index };
+    const f = itemForm.elements;
+    ITEM_FIELDS.forEach(k => { f[k].value = (it && it[k]) || ""; });
+    f.type.value = (it && it.type) || "image";
+    f.hidden.checked = !!(it && it.hidden);
+    itemForm.querySelectorAll("[data-for]").forEach(el => { el.hidden = el.dataset.for !== list; });
+    $("#item-heading").textContent = (it ? "Edit " : "Add ") + (list === "ART" ? "art" : "a track");
+    $("#item-help").textContent = list === "ART"
+      ? "Choose an image or a .glb 3D model from your computer. It shows in the preview right away; Publish lists the files to upload."
+      : "Choose an audio file (.mp3 works everywhere). It shows in the preview right away; Publish lists the files to upload.";
+    $("#src-hint").textContent = `goes in ${FOLDER[list]}`;
+    itemForm.querySelector('[data-do="delete"]').hidden = !it;
+    itemDlg.returnValue = "";
+    itemDlg.showModal();
+  }
+
+  itemForm.addEventListener("click", e => {
+    const pick = e.target.closest("[data-pick]")?.dataset.pick;
+    if (pick) {
+      pickTarget = pick;
+      itemFile.accept = itemCtx.list === "MUSIC" && pick === "src" ? "audio/*,.mp3,.wav,.ogg,.m4a" : pick === "cover" ? "image/*" : "image/*,.glb,.gltf";
+      itemFile.click();
+      return;
+    }
+    if (e.target.closest('[data-do="delete"]')) {
+      const { list, index } = itemCtx;
+      if (!confirm(`Delete “${data[list][index].title || "this entry"}”? You can still Undo.`)) return;
+      data[list].splice(index, 1);
+      itemDlg.close();
+      commit(data, { goto: list.toLowerCase() });
+    }
+  });
+
+  itemFile.addEventListener("change", () => {
+    const file = itemFile.files[0];
+    itemFile.value = "";
+    if (!file) return;
+    const path = FOLDER[itemCtx.list] + file.name;
+    localFiles[path] = file;
+    const f = itemForm.elements;
+    f[pickTarget].value = path;
+    if (pickTarget === "src") {
+      if (/\.(glb|gltf)$/i.test(file.name)) f.type.value = "model";
+      else if (/^image\//.test(file.type)) f.type.value = "image";
+      if (!f.title.value.trim()) f.title.value = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+    }
+    post({ type: "files", files: { [path]: file } });
+  });
+
+  itemDlg.addEventListener("close", () => {
+    if (itemDlg.returnValue !== "save" || !itemCtx) return;
+    const { list, index } = itemCtx, f = itemForm.elements;
+    const it = index >= 0 ? data[list][index] : {};
+    ITEM_FIELDS.forEach(k => {
+      const v = f[k].value.trim();
+      if (v || k === "title" || k === "src") it[k] = v; else delete it[k];
+    });
+    if (list === "ART") it.type = f.type.value; else { delete it.type; }
+    if (list !== "MUSIC") delete it.cover;
+    if (f.hidden.checked) it.hidden = true; else delete it.hidden;
+    if (index < 0) data[list].push(it);
+    commit(data, { goto: list.toLowerCase() });
+    if (/\.gltf$/i.test(it.src || "")) toast("Tip: .gltf files often need extra files next to them. A single .glb file is the safest choice.");
+  });
+
+  $("#new-art").addEventListener("click", () => openItem("ART", -1));
+  $("#new-music").addEventListener("click", () => openItem("MUSIC", -1));
+
+  // Publish: list the picked files that are still in use, with a link to each folder's upload page.
+  function pendingUploads() {
+    const used = new Set();
+    ["ART", "MUSIC"].forEach(l => (data?.[l] || []).forEach(it => { used.add(it.src); used.add(it.cover); }));
+    used.add(data?.SITE?.resumeGrad); used.add(data?.SITE?.resumeJob);
+    const paths = Object.keys(localFiles).filter(p => used.has(p));
+    const box = $("#pending-uploads");
+    box.hidden = !paths.length;
+    if (!paths.length) return;
+    const byFolder = {};
+    paths.forEach(p => { const d = p.slice(0, p.lastIndexOf("/")); (byFolder[d] = byFolder[d] || []).push(p.slice(d.length + 1)); });
+    box.innerHTML = "Files you picked in this session:" + Object.entries(byFolder).map(([dir, names]) =>
+      `<div class="upload-group"><code>${esc(dir)}/</code>: ${names.map(n => `<code>${esc(n)}</code>`).join(", ")} ` +
+      `<a target="_blank" rel="noopener" href="${REPO}/upload/${BRANCH}/${dir}">upload to ${esc(dir)} &rarr;</a></div>`).join("");
+  }
+
   /* ---------- about & links ---------- */
   const siteDlg = $("#dlg-site"), siteForm = $("#site-form");
-  const SITE_FIELDS = ["name", "aboutTitle", "about", "email", "cv"];
+  const SITE_FIELDS = ["name", "aboutTitle", "about", "email", "cv", "resumeGrad", "resumeJob"];
+  let sitePick = null;
+  siteForm.addEventListener("click", e => {
+    const k = e.target.closest("[data-pick-site]")?.dataset.pickSite;
+    if (k) { sitePick = k; $("#site-file").click(); }
+  });
+  $("#site-file").addEventListener("change", e => {
+    const file = e.target.files[0]; e.target.value = "";
+    if (!file || !sitePick) return;
+    const path = "images/resume/" + file.name;
+    localFiles[path] = file;
+    siteForm.elements[sitePick].value = path;
+    post({ type: "files", files: { [path]: file } });
+  });
   $("#site-settings").addEventListener("click", () => {
     if (!data) return;
     SITE_FIELDS.forEach(k => { siteForm.elements[k].value = data.SITE[k] || ""; });
@@ -383,6 +500,7 @@
     if (siteDlg.returnValue !== "save") return;
     const S = data.SITE, f = siteForm.elements;
     SITE_FIELDS.forEach(k => { S[k] = f[k].value.trim(); });
+    if (S.resumeGrad || S.resumeJob) post({ type: "goto", hash: "resume" });
     S.socials = f.socials.value.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
       const i = l.indexOf("|");
       return i < 0 ? { type: "link", url: l } : { type: l.slice(0, i).trim().toLowerCase(), url: l.slice(i + 1).trim() };

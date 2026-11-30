@@ -3,7 +3,9 @@
    preview.html (used by the editor at edit.html) swaps in draft data and
    calls window.SiteRender(true) to redraw without losing the scroll position. */
 (function () {
-  const SOFTWARE_HASH = "software";
+  const SOFTWARE_HASH = "software", ART_HASH = "art", MUSIC_HASH = "music", RESUME_HASH = "resume";
+  const RESUMES = [["resumeGrad", "Grad School Resume"], ["resumeJob", "Job Resume"]];
+  const MODEL_VIEWER = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js";
   const app = document.getElementById("app");
   const visible = list => (list || []).filter(p => !p.hidden || window.SHOW_HIDDEN);
   // Read fresh on every render so the editor's preview can swap the data in place.
@@ -27,15 +29,22 @@
     const h = (hue(p.slug || p.title) + (alt ? 40 : 0)) % 360;
     return `<div class="cover-ph" style="background:linear-gradient(135deg,hsl(${h} 32% ${alt ? 30 : 86}%),hsl(${(h + 30) % 360} 40% ${alt ? 18 : 72}%));color:${alt ? "#fff" : "hsl(" + h + " 30% 25%)"}"><span>${esc(p.title)}</span></div>`;
   }
-  const img = (src, cls) => `<img class="${cls || ""}" src="${esc(src)}" alt="" loading="lazy">`;
+  // The editor can show files picked from your computer before they're uploaded.
+  const url = src => (window.LOCAL_FILES && window.LOCAL_FILES[src]) || src;
+  const img = (src, cls, alt) => `<img class="${cls || ""}" src="${esc(url(src))}" alt="${esc(alt || "")}" loading="lazy">`;
 
   /* ---------- chrome (header / footer) ---------- */
   function fillChrome() {
     const SITE = site();
     document.querySelector(".logo").textContent = SITE.name || "";
     document.querySelector(".footer-text").textContent = SITE.email || "";
+    // Art and Music stay out of the menu until they have something in them.
+    document.querySelector(".nav-art").hidden = !visible(window.ART).length && !window.SHOW_HIDDEN;
+    document.querySelector(".nav-music").hidden = !visible(window.MUSIC).length && !window.SHOW_HIDDEN;
+    const hasResume = RESUMES.some(([k]) => SITE[k]);
+    document.querySelector(".nav-resume").hidden = !hasResume && !window.SHOW_HIDDEN;
     const cv = document.querySelector(".nav-cv");
-    cv.hidden = !SITE.cv;
+    cv.hidden = !SITE.cv || hasResume; // the Resume page replaces the old CV link
     if (SITE.cv) cv.href = SITE.cv;
     const socials = (SITE.socials || []).map(s => {
       const ext = !/^mailto:/.test(s.url);
@@ -55,7 +64,8 @@
       if (location.hash) location.hash = ""; else render();
       document.body.classList.remove("nav-open");
     }));
-    document.querySelector(".nav-software").addEventListener("click", () => document.body.classList.remove("nav-open"));
+    document.querySelectorAll(".nav-software, .nav-art, .nav-music, .nav-resume").forEach(a =>
+      a.addEventListener("click", () => document.body.classList.remove("nav-open")));
   }
 
   /* ---------- project grid (Games and Software share this layout) ---------- */
@@ -100,7 +110,7 @@
       case "gallery": return `<div class="block-gallery">${(b.images || []).map(s => img(s)).join("")}</div>`;
       case "video":
         if (b.youtube) return `<div class="block-video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(b.youtube)}" title="Video" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
-        return `<figure class="block-video file"><video src="${esc(b.src)}"${b.poster ? ` poster="${esc(b.poster)}" preload="none"` : ` preload="metadata"`} controls playsinline></video>${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure>`;
+        return `<figure class="block-video file"><video src="${esc(url(b.src))}"${b.poster ? ` poster="${esc(url(b.poster))}" preload="none"` : ` preload="metadata"`} controls playsinline></video>${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure>`;
       case "embed": return `<div class="block-embed"><iframe src="${esc(b.src)}" style="height:${parseInt(b.height) || 500}px" loading="lazy" allowfullscreen></iframe></div>`;
       default: return "";
     }
@@ -140,32 +150,168 @@
     app.querySelector("[data-home-inline]")?.addEventListener("click", e => { e.preventDefault(); location.hash = gridHash; });
   }
 
+  /* ---------- art page: 2D art and 3D models ---------- */
+  // data-item = the entry's position in window.ART / window.MUSIC, for the editor.
+  function intro(title, text, key) {
+    return `<section class="masthead page-intro"><h1>${esc(title)}</h1>` +
+      (text || window.SHOW_HIDDEN ? `<p data-intro="${key}">${esc(text || "")}</p>` : "") + `</section>`;
+  }
+
+  function renderArt() {
+    const SITE = site();
+    document.title = `Art — ${SITE.name || ""}`;
+    const all = window.ART || [];
+    const items = visible(all);
+    const tile = it => {
+      const i = all.indexOf(it);
+      const label = it.title || (it.type === "model" ? "3D model" : "Artwork");
+      const media = it.type === "model"
+        ? `<model-viewer src="${esc(url(it.src))}" alt="${esc(label)}" auto-rotate rotation-per-second="20deg" interaction-prompt="none" disable-zoom disable-pan loading="lazy" reveal="auto" shadow-intensity="1" environment-image="neutral"></model-viewer>`
+        : img(it.src, "", label);
+      return `
+        <figure class="art-tile${it.type === "model" ? " is-model" : ""}" data-item="${i}">
+          <button type="button" class="art-open" data-open="${i}" aria-label="View ${esc(label)} larger">${media}${it.type === "model" ? '<span class="art-badge">3D</span>' : ""}</button>
+          <figcaption>
+            <div class="art-title">${esc(it.title || "")}</div>
+            ${it.caption || window.SHOW_HIDDEN ? `<div class="art-caption">${esc(it.caption || "")}</div>` : ""}
+            ${it.date || window.SHOW_HIDDEN ? `<div class="art-date">${esc(it.date || "")}</div>` : ""}
+          </figcaption>
+        </figure>`;
+    };
+    const section = (title, list) => list.length ? `
+      <section class="art-section">
+        <h2 class="art-heading">${title}</h2>
+        <div class="art-grid">${list.map(tile).join("")}</div>
+      </section>` : "";
+    const models = items.filter(x => x.type === "model"), flat = items.filter(x => x.type !== "model");
+
+    app.innerHTML = intro("Art", SITE.artIntro, "artIntro") +
+      (items.length ? section("3D Models", models) + section("2D Art", flat)
+        : `<p class="empty-note">No art here yet.</p>`);
+    if (models.length) loadModelViewer();
+    app.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => {
+      if (!document.body.classList.contains("ed-editing")) openLightbox(all[+b.dataset.open]);
+    }));
+  }
+
+  function loadModelViewer() {
+    if (window.customElements && customElements.get("model-viewer")) return;
+    if (document.querySelector("script[data-model-viewer]")) return;
+    const s = document.createElement("script");
+    s.type = "module"; s.src = MODEL_VIEWER; s.dataset.modelViewer = "";
+    document.head.append(s);
+  }
+
+  // Full-size view: a big image, or a model you can spin and zoom.
+  function openLightbox(it) {
+    const box = document.createElement("div");
+    box.className = "lightbox";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", it.title || "Artwork");
+    const media = it.type === "model"
+      ? `<model-viewer src="${esc(url(it.src))}" alt="${esc(it.title || "3D model")}" camera-controls auto-rotate shadow-intensity="1" environment-image="neutral" touch-action="pan-y"></model-viewer>`
+      : `<img src="${esc(url(it.src))}" alt="${esc(it.title || "")}">`;
+    box.innerHTML = `
+      <button type="button" class="lightbox-close" aria-label="Close">&times;</button>
+      <div class="lightbox-media${it.type === "model" ? " is-model" : ""}">${media}</div>
+      <div class="lightbox-text">
+        ${it.title ? `<div class="art-title">${esc(it.title)}</div>` : ""}
+        ${it.caption ? `<div class="art-caption">${esc(it.caption)}</div>` : ""}
+        ${it.type === "model" ? `<div class="art-date">Drag to spin, scroll or pinch to zoom.</div>` : ""}
+      </div>`;
+    const back = document.activeElement;
+    const close = () => { box.remove(); document.removeEventListener("keydown", key); document.body.classList.remove("lightbox-open"); back?.focus?.(); };
+    const key = e => { if (e.key === "Escape") close(); };
+    box.addEventListener("click", e => { if (e.target === box || e.target.closest(".lightbox-close")) close(); });
+    document.addEventListener("keydown", key);
+    document.body.append(box);
+    document.body.classList.add("lightbox-open");
+    box.querySelector(".lightbox-close").focus();
+  }
+
+  /* ---------- music page ---------- */
+  function renderMusic() {
+    const SITE = site();
+    document.title = `Music — ${SITE.name || ""}`;
+    const all = window.MUSIC || [];
+    const items = visible(all);
+    const row = it => {
+      const i = all.indexOf(it);
+      return `
+        <article class="track" data-item="${i}">
+          <div class="track-cover">${it.cover ? img(it.cover, "", "") : `<span aria-hidden="true">&#9835;</span>`}</div>
+          <div class="track-body">
+            <h2 class="track-title">${esc(it.title || "")}</h2>
+            ${it.caption || window.SHOW_HIDDEN ? `<p class="track-caption">${esc(it.caption || "")}</p>` : ""}
+            ${it.date || window.SHOW_HIDDEN ? `<div class="track-date">${esc(it.date || "")}</div>` : ""}
+            <audio controls preload="none" src="${esc(url(it.src))}" aria-label="Play ${esc(it.title || "track")}"></audio>
+          </div>
+        </article>`;
+    };
+    app.innerHTML = intro("Music", SITE.musicIntro, "musicIntro") +
+      (items.length ? `<section class="tracks">${items.map(row).join("")}</section>` : `<p class="empty-note">No music here yet.</p>`);
+  }
+
+  /* ---------- resume page: a tab for each PDF ---------- */
+  let resumeTab = "resumeGrad";
+  function renderResume() {
+    const SITE = site();
+    document.title = `Resume — ${SITE.name || ""}`;
+    const tabs = RESUMES.filter(([k]) => SITE[k] || window.SHOW_HIDDEN);
+    if (!tabs.some(([k]) => k === resumeTab)) resumeTab = (tabs[0] || [])[0];
+    const cur = SITE[resumeTab];
+    const label = (RESUMES.find(([k]) => k === resumeTab) || [])[1] || "";
+    const viewer = cur
+      ? `<div class="resume-actions">
+           <a class="btn" href="${esc(url(cur))}" target="_blank" rel="noopener">Open PDF in a new tab</a>
+           <a class="btn" href="${esc(url(cur))}" download>Download PDF</a>
+         </div>
+         <iframe class="resume-pdf" src="${esc(url(cur))}#view=FitH" title="${esc(label)} (PDF)"></iframe>`
+      : `<p class="empty-note">No PDF yet. Add it in the editor under About &amp; links.</p>`;
+    app.innerHTML = `
+      <section class="masthead page-intro"><h1>Resume</h1></section>
+      ${tabs.length > 1 ? `<div class="resume-tabs" role="tablist">${tabs.map(([k, t]) =>
+        `<button type="button" role="tab" aria-selected="${k === resumeTab}" data-tab="${k}">${t}</button>`).join("")}</div>` : ""}
+      <section class="resume" aria-label="${esc(label)}">${tabs.length ? viewer : ""}</section>`;
+    app.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { resumeTab = b.dataset.tab; renderResume(); }));
+  }
+
   function render(keepScroll) {
     const GAMES = visible(window.PROJECTS);
     const SOFTWARE = visible(window.SOFTWARE);
     const slug = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
     const onSoftwareGrid = slug === SOFTWARE_HASH;
+    const onArt = slug === ART_HASH, onMusic = slug === MUSIC_HASH, onResume = slug === RESUME_HASH;
     const game = slug && GAMES.find(x => x.slug === slug);
     const software = slug && SOFTWARE.find(x => x.slug === slug);
 
     fillChrome();
-    if (game) renderProject(game, GAMES, "");
+    if (onResume) renderResume();
+    else if (onArt) renderArt();
+    else if (onMusic) renderMusic();
+    else if (game) renderProject(game, GAMES, "");
     else if (software) renderProject(software, SOFTWARE, SOFTWARE_HASH);
     else if (onSoftwareGrid) renderGrid(SOFTWARE, "Software");
     else renderGrid(GAMES);
 
     // Tell the editor which list entry is on screen (empty on the grid pages).
-    app.dataset.list = game ? "PROJECTS" : software ? "SOFTWARE" : onSoftwareGrid ? "software-grid" : "games-grid";
+    app.dataset.list = onResume ? "resume" : onArt ? "ART" : onMusic ? "MUSIC" : game ? "PROJECTS" : software ? "SOFTWARE" : onSoftwareGrid ? "software-grid" : "games-grid";
     app.dataset.index = game ? window.PROJECTS.indexOf(game) : software ? window.SOFTWARE.indexOf(software) : "";
 
-    document.querySelector(".nav-games").classList.toggle("active", !game && !software && !onSoftwareGrid);
+    document.querySelector(".nav-games").classList.toggle("active", !game && !software && !onSoftwareGrid && !onArt && !onMusic && !onResume);
     document.querySelector(".nav-software").classList.toggle("active", onSoftwareGrid);
+    document.querySelector(".nav-art").classList.toggle("active", onArt);
+    document.querySelector(".nav-music").classList.toggle("active", onMusic);
+    document.querySelector(".nav-resume").classList.toggle("active", onResume);
     if (keepScroll !== true) window.scrollTo(0, 0);
     window.dispatchEvent(new Event("site:render"));
   }
 
   window.SiteRender = render;
   bindChrome();
+  // Music: only one track plays at a time.
+  app.addEventListener("play", e => app.querySelectorAll("audio").forEach(a => { if (a !== e.target) a.pause(); }), true);
   render();
   window.addEventListener("hashchange", () => render());
 })();

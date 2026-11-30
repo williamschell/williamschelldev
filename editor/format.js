@@ -5,18 +5,22 @@
 
   const DEFAULT_HEADER =
     "/* SITE CONTENT: edit it in the browser at edit.html, or by hand. See README.md. */\n\n";
-  const LISTS = ["SITE", "PROJECTS", "SOFTWARE"];
+  const LISTS = ["SITE", "PROJECTS", "SOFTWARE", "ART", "MUSIC"];
+  // Hashes taken by the site's own pages, so no project can use them as a slug.
+  const RESERVED = ["software", "art", "music", "resume"];
   const BLOCK_TYPES = ["heading", "subheading", "text", "list", "image", "gallery", "video", "embed"];
   // Project fields are always written in this order; unknown fields go just before links.
   const PROJECT_ORDER = ["slug", "title", "summary", "teamSize", "roles", "dates", "cover", "hoverCover",
     "engine", "tech", "hidden", "links", "blocks"];
+  // Art and music entries are written in this order.
+  const ITEM_ORDER = ["title", "type", "src", "cover", "caption", "date", "hidden"];
   const ID = /^[A-Za-z_$][\w$]*$/;
 
   const key = k => (ID.test(k) ? k : JSON.stringify(k));
   const defined = o => Object.entries(o).filter(([, v]) => v !== undefined);
-  const rank = k => {
-    const i = PROJECT_ORDER.indexOf(k);
-    return i < 0 ? PROJECT_ORDER.indexOf("links") - 0.5 : i;
+  const rank = (k, order) => {
+    const i = order.indexOf(k);
+    return i < 0 ? (order === PROJECT_ORDER ? PROJECT_ORDER.indexOf("links") - 0.5 : order.length) : i;
   };
 
   function inline(v) {
@@ -48,10 +52,10 @@
     }).join(",\n") + "\n" + ind + "]";
   }
 
-  function obj(o, ind, isProject) {
+  function obj(o, ind, order) {
     const i2 = ind + "  ";
     const entries = defined(o);
-    if (isProject) entries.sort((a, b) => rank(a[0]) - rank(b[0]));
+    if (order) entries.sort((a, b) => rank(a[0], order) - rank(b[0], order));
     const lines = entries.map(([k, v]) => {
       if (k === "blocks" && Array.isArray(v)) return i2 + "blocks: " + blockLines(v, i2);
       const one = i2 + key(k) + ": " + inline(v);
@@ -68,9 +72,9 @@
       let body;
       if (Array.isArray(v)) {
         body = v.length
-          ? "[\n" + v.map(p => "  " + (p && typeof p === "object" && !Array.isArray(p) ? obj(p, "  ", true) : inline(p))).join(",\n") + "\n]"
+          ? "[\n" + v.map(p => "  " + (p && typeof p === "object" && !Array.isArray(p) ? obj(p, "  ", n === "ART" || n === "MUSIC" ? ITEM_ORDER : PROJECT_ORDER) : inline(p))).join(",\n") + "\n]"
           : "[]";
-      } else if (v && typeof v === "object") body = obj(v, "", false);
+      } else if (v && typeof v === "object") body = obj(v, "", null);
       else body = inline(v);
       return "window." + n + " = " + body + ";";
     });
@@ -91,6 +95,10 @@
     if (!Array.isArray(w.PROJECTS)) throw new Error("The file needs a  window.PROJECTS = [ ... ]  list.");
     if (w.SOFTWARE == null) w.SOFTWARE = [];
     if (!Array.isArray(w.SOFTWARE)) throw new Error("window.SOFTWARE has to be a list: [ ... ]");
+    ["ART", "MUSIC"].forEach(n => {
+      if (w[n] == null) w[n] = [];
+      if (!Array.isArray(w[n])) throw new Error(`window.${n} has to be a list: [ ... ]`);
+    });
     return JSON.parse(JSON.stringify(w));
   }
 
@@ -105,11 +113,19 @@
         else {
           if (seen.has(p.slug)) out.push(`Two projects use the slug "${p.slug}"`);
           seen.add(p.slug);
-          if (p.slug === "software") out.push(`"software" can't be a slug (the Software page uses it)`);
+          if (RESERVED.includes(p.slug)) out.push(`"${p.slug}" can't be a slug (the ${p.slug[0].toUpperCase() + p.slug.slice(1)} page uses it)`);
         }
         (p.blocks || []).forEach((b, j) => {
           if (!b || !BLOCK_TYPES.includes(b.type)) out.push(`${name}: block ${j + 1} has an unknown type "${b && b.type}"`);
         });
+      });
+    });
+    [["ART", "Art"], ["MUSIC", "Music"]].forEach(([list, label]) => {
+      (data[list] || []).forEach((it, i) => {
+        const name = (it && it.title) || `${label} #${i + 1}`;
+        if (!it || typeof it !== "object") { out.push(`${label} #${i + 1} isn't an entry`); return; }
+        if (!it.src) out.push(`${label}: ${name} has no file`);
+        if (list === "ART" && it.type !== "image" && it.type !== "model") out.push(`${label}: ${name} needs type "image" or "model"`);
       });
     });
     return out;
@@ -125,7 +141,8 @@
     return n;
   }
 
-  // A new project laid out like the others: Overview, Achievements, Design Process.
+  // A new project laid out like the others: Achievements first (what a reviewer
+  // skims for), then Overview and Design Process.
   function template(list, title, slug) {
     const p = { slug, title };
     if (list === "SOFTWARE") p.summary = "[One line for the card.]";
@@ -135,10 +152,10 @@
     p.cover = "";
     p.links = [];
     p.blocks = [
-      { type: "heading", text: "Overview" },
-      { type: "text", text: "[What it is, how it was made, and who helped.]" },
       { type: "heading", text: "Achievements" },
       { type: "list", items: ["[Start with a strong verb, and use a number where you can.]"] },
+      { type: "heading", text: "Overview" },
+      { type: "text", text: "[Why you made it, what it is, how it was made, and who helped.]" },
       { type: "heading", text: "Design Process" },
       { type: "subheading", text: "[A system or decision]" },
       { type: "text", text: "[The problem, what you tried, and what changed.]" }
@@ -167,7 +184,7 @@
     return out + escHtml(text.slice(last));
   }
 
-  const api = { serialize, parse, header, problems, placeholders, template, highlight, BLOCK_TYPES, DEFAULT_HEADER };
+  const api = { serialize, parse, header, problems, placeholders, template, highlight, BLOCK_TYPES, DEFAULT_HEADER, RESERVED };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PortfolioFormat = api;
 })(this);
