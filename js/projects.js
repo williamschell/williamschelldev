@@ -65,7 +65,7 @@ window.SITE = {
   email: "williamschelldev@gmail.com",
   cv: "",
   resumeGrad: "",
-  resumeJob: "",
+  resumeJob: "images/resume/William_Schell_Resume_Job.pdf",
   socials: [
     { type: "linkedin", url: "https://www.linkedin.com/in/william-schell/" },
     { type: "itch", url: "https://duckzi8.itch.io/" },
