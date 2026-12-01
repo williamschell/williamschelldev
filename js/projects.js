@@ -662,6 +662,151 @@ window.SOFTWARE = [
   }
 ];
 
-window.ART = [];
+window.ART = [
+  {
+    title: "Boss",
+    type: "model",
+    src: "images/3dart/boss1.glb"
+  },
+  {
+    title: "Chloe",
+    type: "model",
+    src: "images/3dart/chloe.glb"
+  },
+  {
+    title: "Raccoon",
+    type: "model",
+    src: "images/3dart/raccoon.glb"
+  },
+  {
+    title: "Opossum",
+    type: "model",
+    src: "images/3dart/opossum.glb"
+  },
+  {
+    title: "Bicycle",
+    type: "model",
+    src: "images/3dart/bicycle (2).glb"
+  },
+  {
+    title: "Entrance",
+    type: "model",
+    src: "images/art/entrance.glb"
+  },
+  {
+    title: "Beetle",
+    type: "image",
+    src: "images/art/beetle.png",
+    caption: "Bullet Ant boss parts: legs, body and head layered together."
+  },
+  {
+    title: "Hornet",
+    type: "image",
+    src: "images/art/hornet.png",
+    caption: "Bullet Ant boss parts: legs, body and head layered together."
+  },
+  {
+    title: "Mantis",
+    type: "image",
+    src: "images/art/mantis.png",
+    caption: "Bullet Ant boss parts: legs, body and head layered together."
+  },
+  {
+    title: "Spider",
+    type: "image",
+    src: "images/art/spider.png",
+    caption: "Bullet Ant boss parts: legs, body and head layered together."
+  },
+  {
+    title: "Cicada",
+    type: "image",
+    src: "images/art/cicada.png",
+    caption: "Bullet Ant boss parts: legs, body and head layered together."
+  },
+  {
+    title: "Cricket",
+    type: "image",
+    src: "images/art/cricket.png",
+    caption: "Bullet Ant boss parts: legs, body and head layered together."
+  },
+  {
+    title: "Firefly",
+    type: "image",
+    src: "images/art/firefly.png",
+    caption: "Bullet Ant boss parts: legs, body and head layered together."
+  },
+  {
+    title: "Bullet Ant Walk",
+    type: "image",
+    src: "images/art/bullet-ant-walk.png",
+    caption: "Bullet Ant walk animation, 4 frames at 32×32."
+  },
+  {
+    title: "Bullet Ant Idle",
+    type: "image",
+    src: "images/art/bullet-ant-idle.png",
+    caption: "Bullet Ant idle animation, 4 frames at 32×32."
+  },
+  {
+    title: "Bullet Ant Roll",
+    type: "image",
+    src: "images/art/bullet-ant-roll.png",
+    caption: "Bullet Ant roll animation, 4 frames at 32×32."
+  },
+  {
+    title: "Bullet Ant Sleep",
+    type: "image",
+    src: "images/art/bullet-ant-sleep.png",
+    caption: "Bullet Ant sprite, 32×32."
+  },
+  {
+    title: "Bullet Ant Dead",
+    type: "image",
+    src: "images/art/bullet-ant-dead.png",
+    caption: "Bullet Ant sprite, 32×32."
+  },
+  {
+    title: "Bullet Ant Icon",
+    type: "image",
+    src: "images/art/bullet-ant-icon.png",
+    caption: "Bullet Ant sprite, 32×32."
+  },
+  {
+    title: "Bee Fly",
+    type: "image",
+    src: "images/art/bee-fly.png",
+    caption: "Bee fly animation, 2 frames at 32×32."
+  },
+  {
+    title: "Bee Walk",
+    type: "image",
+    src: "images/art/bee-walk.png",
+    caption: "Bee walk animation, 4 frames at 32×32."
+  },
+  {
+    title: "Bee Idle",
+    type: "image",
+    src: "images/art/bee-idle.png",
+    caption: "Bee idle animation, 2 frames at 32×32."
+  },
+  {
+    title: "Bee Sleep",
+    type: "image",
+    src: "images/art/bee-sleep.png",
+    caption: "Bee sleep animation, 3 frames at 32×32."
+  },
+  {
+    title: "Bee Dead",
+    type: "image",
+    src: "images/art/bee-dead.png",
+    caption: "Bee sprite, 32×32."
+  },
+  {
+    title: "Bee Icon",
+    type: "image",
+    src: "images/art/bee-icon.png",
+    caption: "Bee sprite, 32×32."
+  }
+];
 
 window.MUSIC = [];
