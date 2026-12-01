@@ -404,43 +404,75 @@ window.PROJECTS = [
   {
     slug: "For Chloe",
     title: "For Chloe",
-    teamSize: "[Team size]",
-    roles: "[Your roles]",
-    dates: "[Month Year]",
-    cover: "",
+    teamSize: "Solo",
+    roles: "Game Design, Programming, Writing, Level Design, Sound",
+    dates: "August - October 2026",
+    cover: "images/for-chloe/cover.jpg",
+    hoverCover: "images/for-chloe/hover.jpg",
     engine: "Godot 4.6",
+    tech: "Godot, GDScript",
     links: [],
     blocks: [
+      { type: "image", src: "images/for-chloe/title.jpg" },
       { type: "heading", text: "Achievements" },
       { type: "list", items: [
-        "[Start with a strong verb, and use a number where you can.]"
+        "Built a story-driven 3D adventure across 8 scenes, each a small planet with its own mechanics",
+        "Wrote walking on round planets, with gravity that pulls toward each planet's centre and keeps characters upright",
+        "Designed a different main mechanic for each world: hero-shooter parkour, a ferris wheel ride timed to a song, a koi pond cutscene and a Pokemon puzzle",
+        "Built a companion character who follows the player, can be carried, changes form on every planet and speaks every line in the game",
+        "Reused my letter-by-letter voice system, now with pitch that rises for questions and settles for statements"
       ] },
       { type: "heading", text: "Overview" },
-      { type: "text", text: "[Why you made it, what it is, how it was made, and who helped.]" },
+      { type: "text", text: "[Why you made For Chloe, and what it meant to you.]\n\nFor Chloe is a personal gift game. Chloe travels from planet to planet with William, a little companion who starts as a duck and changes form on every world. Each planet is built around something she loves, from an Overwatch-style parkour level to a carnival, a koi pond and a Pokemon town. It ends with a montage of real photos and videos.\n\nI made it in Godot over about three months. I designed and programmed it, wrote every line of dialogue, and built the worlds." },
+      { type: "text", text: "This is a personal fan project. Overwatch, Pokemon and their characters, models and music belong to their owners." },
       { type: "heading", text: "Design Process" },
-      { type: "subheading", text: "[A system or decision]" },
-      { type: "text", text: "[The problem, what you tried, and what changed.]" }
+      { type: "subheading", text: "A Game Written Like a Screenplay" },
+      { type: "text", text: "Chloe never speaks, so every world reads top to bottom like a script: one linear chain of beats with no branching. The first planet became the template every other planet copies, which made it quick to add a new world. The order of the planets lives in one list, so reordering or cutting a world is a one-line change." },
+      { type: "gallery", images: ["images/for-chloe/carnival.jpg", "images/for-chloe/koi.jpg"] },
+      { type: "subheading", text: "Every Planet Plays Differently" },
+      { type: "text", text: "Kings Row borrows from Overwatch: Chloe arrives in a mech she can boost and eject from, then flies to targets and glides like Mercy. At the carnival, a ferris wheel turns for exactly one song, with William's lines cued to timestamps in it. The koi pond is a quiet cutscene. In the Pokemon town she can pet and play fetch with Pokemon, then solve a short puzzle with Heatran and Giratina to earn the key off the planet." },
+      { type: "image", src: "images/for-chloe/pokemon.jpg", caption: "The Pokemon town." },
+      { type: "subheading", text: "Small Planets" },
+      { type: "text", text: "Everything that walks, from Chloe and William to the koi, uses one base class that works out which way is down and keeps the body upright on a curved surface. Travel between planets is its own four-beat sequence: the camera tightens, she lifts off, the stars streak past, and the screen flashes white into the next world. Her footprints leave fading stars on most planets, and flowers that stay on the last one." },
+      { type: "image", src: "images/for-chloe/stars.jpg", caption: "Between planets." },
+      { type: "subheading", text: "Pixel Look, Sharp Text" },
+      { type: "text", text: "The game renders at a low resolution and scales up with no smoothing, for a crunchy pixel look. On the title screen, the planets render into their own low-resolution view while the title and buttons draw at full resolution, so the menu keeps the pixel style without blurry text." }
     ]
   },
   {
     slug: "Omni Duel",
     title: "Omni Duel",
-    teamSize: "[Team size]",
-    roles: "[Your roles]",
-    dates: "[Month Year]",
-    cover: "",
+    teamSize: "Solo",
+    roles: "Game Design, Programming, Networking, Character Design",
+    dates: "August 2026",
+    cover: "images/omni-duel/cover.jpg",
+    hoverCover: "images/omni-duel/hover.jpg",
     engine: "Godot 4.6",
+    tech: "Godot, GDScript, ENet, noray (NAT punchthrough)",
     links: [],
     blocks: [
+      { type: "image", src: "images/omni-duel/king.jpg", caption: "The King calls in a Hog Rider, Archers and Minions on Kirby's Dream Land." },
       { type: "heading", text: "Achievements" },
       { type: "list", items: [
-        "[Start with a strong verb, and use a number where you can.]"
+        "Built an online 3D platform fighter for up to 8 players, with 15 playable characters and 3 maps",
+        "Gave every character 5 moves (attack, three abilities and an ultimate), all built on one shared fighter class",
+        "Connected players over the internet with a shareable lobby code, using NAT punchthrough with a relay fallback",
+        "Made new characters and maps drop-in: the game finds them by scanning their folders, so adding one needs no new engine code",
+        "Built walls that shatter into physics debris when a dash, push or beam goes through them"
       ] },
       { type: "heading", text: "Overview" },
-      { type: "text", text: "[Why you made it, what it is, how it was made, and who helped.]" },
+      { type: "text", text: "[Why you made Omni Duel, and who it was for.]\n\nOmni Duel is an online 3D platform fighter in the style of Super Smash Bros. Every hit raises your damage percent, and the higher it gets, the further you fly. Knock everyone out of the arena three times to win. Characters are pulled from all over: Darth Vader, Iron Man, Omni-Man, the Clash Royale King, Sackboy, Madeline, Mordecai and more.\n\nI made it in Godot, doing the design, programming, networking and character kits myself." },
+      { type: "text", text: "This is an unofficial fan project!! Characters, music and images belong to their owners." },
       { type: "heading", text: "Design Process" },
-      { type: "subheading", text: "[A system or decision]" },
-      { type: "text", text: "[The problem, what you tried, and what changed.]" }
+      { type: "subheading", text: "One Fighter, Fifteen Characters" },
+      { type: "text", text: "Every character extends one Fighter class that handles movement, double jumps, flight, grabs, hitstun, knockback and the damage percent. A character only fills in five hooks: left click, Q, E, F and the ultimate on X. That kept fifteen very different kits manageable. Vader force-pushes and throws his saber, Iron Man fires a steerable beam and homing missiles, and the King fights through summoned troops instead of his own fists.\n\nUltimates charge from damage dealt rather than over time, so the player who is pressing the fight gets theirs first. Weight is a single stat per character, so heavy fighters like Omni-Man are harder to launch, and light ones like Madeline fly further." },
+      { type: "image", src: "images/omni-duel/hulkbuster.jpg", caption: "Iron Man's ultimate: the Hulkbuster, at double size with bigger missiles." },
+      { type: "subheading", text: "Playing Online" },
+      { type: "text", text: "The host's game is the server. Players type in the host's lobby code, and the game punches through both players' routers with noray, falling back to a relay when a network won't allow a direct link. Each player's machine simulates their own fighter, so movement feels instant, while the host decides knockouts, stocks and the winner. Late joiners ask the host for everyone's names, colors and picks, so the lobby stays in sync." },
+      { type: "image", src: "images/omni-duel/lobby.jpg", caption: "The lobby: pick a character, chat, and ready up. Up to 8 players." },
+      { type: "subheading", text: "Maps and Voting" },
+      { type: "text", text: "Before each match, everyone votes on a map with a 15 second timer. Maps follow the same drop-in rule as characters: a folder with a map file and a scene, and it shows up in the vote. Each map sets its own blast zone, the line past which a launched player is knocked out." },
+      { type: "image", src: "images/omni-duel/map-vote.jpg", caption: "The map vote." }
     ]
   }
 ];
