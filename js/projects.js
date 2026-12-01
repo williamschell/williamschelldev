@@ -348,6 +348,7 @@ window.PROJECTS = [
     tech: "JavaScript, WebRTC, Cloudflare Workers, GLSL, Pokemon Showdown",
     links: [{ label: "Visit pokeparty.club", url: "https://pokeparty.club" }],
     blocks: [
+      { type: "subheading", text: "DISCLAIMER: This game was made for a party, and is a fan made project. No Pokemon sprites or models were made by me and some are official assets. Similarly, audio was borrowed from Pokemon Black and White. This game is in no way associated with the assets owners and all rights are reserved by the owners as well. This game is made for fun for friends and family." },
       { type: "list", items: [
         "Built a board game with 66 minigames and 9 boards, playable in the browser by up to 10 players on keyboards, gamepads and phones, with 3-level bot AI for every game.",
         "Turned phones into controllers through a WebSocket relay on Cloudflare Workers, upgrading to direct WebRTC links that cut input latency from 100–1000 ms to 5–20 ms.",
@@ -405,7 +406,7 @@ window.PROJECTS = [
     slug: "For Chloe",
     title: "For Chloe",
     teamSize: "Solo",
-    roles: "Game Design, Programming, Writing, Level Design, Sound",
+    roles: "Game Design, Programming, Writing, Level Design, Modeling, Texturing",
     dates: "August - October 2026",
     cover: "images/for-chloe/cover.jpg",
     hoverCover: "images/for-chloe/hover.jpg",
@@ -413,7 +414,8 @@ window.PROJECTS = [
     tech: "Godot, GDScript",
     links: [],
     blocks: [
-      { type: "image", src: "images/for-chloe/title.jpg" },
+      { type: "subheading", text: "DISCLAIMER: This game was made using free assets from Sketchfab, combined with a few of my own. Music is copyrighted and that is why the product is for personal use only. Audio was made and recorded by me." },
+      { type: "image", src: "images/for-chloe/title.jpg", caption: "The home screen" },
       { type: "heading", text: "Achievements" },
       { type: "list", items: [
         "Built a story-driven 3D adventure across 8 scenes, each a small planet with its own mechanics",
@@ -423,20 +425,20 @@ window.PROJECTS = [
         "Reused my letter-by-letter voice system, now with pitch that rises for questions and settles for statements"
       ] },
       { type: "heading", text: "Overview" },
-      { type: "text", text: "[Why you made For Chloe, and what it meant to you.]\n\nFor Chloe is a personal gift game. Chloe travels from planet to planet with William, a little companion who starts as a duck and changes form on every world. Each planet is built around something she loves, from an Overwatch-style parkour level to a carnival, a koi pond and a Pokemon town. It ends with a montage of real photos and videos.\n\nI made it in Godot over about three months. I designed and programmed it, wrote every line of dialogue, and built the worlds." },
+      { type: "text", text: "I made this game for Chloe and I's first anniversary as a gift. It is a personal letter to her, but many hours of the course of 3 months went into it, and I believe the product is worth showing here to showcase my capabilities.\n\nFor Chloe is a personal gift game. Chloe travels from planet to planet with William, a little companion who starts as a duck and changes form on every world as they travel through his mind. Each planet is built around something we have bonded over and has a different gameplay feature, \n\nI made it in Godot over about three months. I designed and programmed it, wrote every line of dialogue, and built the worlds." },
       { type: "text", text: "This is a personal fan project. Overwatch, Pokemon and their characters, models and music belong to their owners." },
       { type: "heading", text: "Design Process" },
-      { type: "subheading", text: "A Game Written Like a Screenplay" },
-      { type: "text", text: "Chloe never speaks, so every world reads top to bottom like a script: one linear chain of beats with no branching. The first planet became the template every other planet copies, which made it quick to add a new world. The order of the planets lives in one list, so reordering or cutting a world is a one-line change." },
+      { type: "subheading", text: "A Short Narrative Story" },
+      { type: "text", text: "Chloe never speaks, so every world reads top to bottom like a script: one linear chain of beats with no branching. I started the game by making a test planet, then copied it as the template that every other planet copied, which made it quick to add a new world. The order of the planets lives in one list, so reordering the list reorders the series of the planets." },
       { type: "gallery", images: ["images/for-chloe/carnival.jpg", "images/for-chloe/koi.jpg"] },
-      { type: "subheading", text: "Every Planet Plays Differently" },
-      { type: "text", text: "Kings Row borrows from Overwatch: Chloe arrives in a mech she can boost and eject from, then flies to targets and glides like Mercy. At the carnival, a ferris wheel turns for exactly one song, with William's lines cued to timestamps in it. The koi pond is a quiet cutscene. In the Pokemon town she can pet and play fetch with Pokemon, then solve a short puzzle with Heatran and Giratina to earn the key off the planet." },
-      { type: "image", src: "images/for-chloe/pokemon.jpg", caption: "The Pokemon town." },
+      { type: "subheading", text: "Each Planet's Quirk" },
+      { type: "text", text: "Kings Row is the first map in the sequence of the game. It is borrowed from the game Overwatch, and plays similarly to a \"Mercy Parkour Map\" from Overwatch. Chloe can enter, boost and eject from a mech based on D.VA's mech in Overwatch, and can fly and glide like Mercy. The carnival comes next, and then does the Koi pond world, both are cutscene planets. After that is a Pokemon planet, where the player can choose to player with Pokemon and solve a puzzle to advance." },
+      { type: "image", src: "images/for-chloe/pokemon.jpg", caption: "The Pokemon world" },
       { type: "subheading", text: "Small Planets" },
-      { type: "text", text: "Everything that walks, from Chloe and William to the koi, uses one base class that works out which way is down and keeps the body upright on a curved surface. Travel between planets is its own four-beat sequence: the camera tightens, she lifts off, the stars streak past, and the screen flashes white into the next world. Her footprints leave fading stars on most planets, and flowers that stay on the last one." },
-      { type: "image", src: "images/for-chloe/stars.jpg", caption: "Between planets." },
-      { type: "subheading", text: "Pixel Look, Sharp Text" },
-      { type: "text", text: "The game renders at a low resolution and scales up with no smoothing, for a crunchy pixel look. On the title screen, the planets render into their own low-resolution view while the title and buttons draw at full resolution, so the menu keeps the pixel style without blurry text." }
+      { type: "text", text: "Every character's movement is built off of a script titled \"PlanetBody\". This script defines what the ground is as the player walks around the spherical ground, deciding which way is down and keeping the body upright on the surface. Travel between planets is its own animated sequence, and a white flash seamlessly transitions the player to a new world." },
+      { type: "image", src: "images/for-chloe/stars.jpg", caption: "Floating between planets" },
+      { type: "subheading", text: "Pixel Look and the Future of my 3D Visuals" },
+      { type: "text", text: "The game renders at a low resolution and scales up the screen for a crunchy pixelated look. Since the game has no UI besides text, this does not affect text too much and is a great feature. I really like this style, and plan on replicating it in my future 3D projects. Though, I did come to the realization that this style would not work as is for UI in the future. Instead, I have created a \"PixelView.gd\" script to attach to a canvas layer that pixelates the screen underneath of UI. That is my intended look for the future as of now, while I define my style." }
     ]
   },
   {
@@ -451,28 +453,31 @@ window.PROJECTS = [
     tech: "Godot, GDScript, ENet, noray (NAT punchthrough)",
     links: [],
     blocks: [
-      { type: "image", src: "images/omni-duel/king.jpg", caption: "The King calls in a Hog Rider, Archers and Minions on Kirby's Dream Land." },
+      { type: "subheading", text: "DISCLAIMER: This game, in its current state, uses copyrighted characters and audios to showcase what its features can be. The real game allows for players to create their own characters, and this shows what could possibly be sent through the steam workshop. For this reason, it is currently unavailable for download, all rights to their respective owners, and most models were taken from Sketchfab and not created by me." },
+      { type: "image", src: "images/omni-duel/king.jpg", caption: "The kings abilities summon troops, a showcase of summoner abilities" },
       { type: "heading", text: "Achievements" },
       { type: "list", items: [
-        "Built an online 3D platform fighter for up to 8 players, with 15 playable characters and 3 maps",
-        "Gave every character 5 moves (attack, three abilities and an ultimate), all built on one shared fighter class",
+        "Built an online 3D platform fighter for up to 8 players, with 15 playable characters and 3 maps. The idea is that players can custom make characters.",
+        "Gave every character 5 moves (attack, abilities 1-3 and an ultimate), which are all built on one shared fighter class",
         "Connected players over the internet with a shareable lobby code, using NAT punchthrough with a relay fallback",
-        "Made new characters and maps drop-in: the game finds them by scanning their folders, so adding one needs no new engine code",
-        "Built walls that shatter into physics debris when a dash, push or beam goes through them"
+        "Made new characters and maps drop-in: the game finds these by scanning their folders, so adding a new map or character needs no new engine code and is easily expandable",
+        "A fully destructible environment, allowing for a satisfying ability to punch and throw characters through walls, shattering them."
       ] },
       { type: "heading", text: "Overview" },
-      { type: "text", text: "[Why you made Omni Duel, and who it was for.]\n\nOmni Duel is an online 3D platform fighter in the style of Super Smash Bros. Every hit raises your damage percent, and the higher it gets, the further you fly. Knock everyone out of the arena three times to win. Characters are pulled from all over: Darth Vader, Iron Man, Omni-Man, the Clash Royale King, Sackboy, Madeline, Mordecai and more.\n\nI made it in Godot, doing the design, programming, networking and character kits myself." },
+      { type: "text", text: "Omni Duel was both a challenge to myself to create my first multiplayer game, and a gift for my best friends birthday. It has been play tested quite a lot and has been extremely well received.\n\nOmni Duel is an online 3D platform fighter in the style of Super Smash Bros. Every hit raises your damage percent, and the higher it gets, the further you fly. It is stock based, so once all players lose all three of their lives, you win. The current template characters are pulled from all over: Darth Vader, Iron Man, Omni-Man, the Clash Royale King, Sackboy, Madeline (from Celeste), Mordecai and more.\n\nI made it in Godot, doing the design, programming, networking and character kits myself." },
       { type: "text", text: "This is an unofficial fan project!! Characters, music and images belong to their owners." },
       { type: "heading", text: "Design Process" },
-      { type: "subheading", text: "One Fighter, Fifteen Characters" },
-      { type: "text", text: "Every character extends one Fighter class that handles movement, double jumps, flight, grabs, hitstun, knockback and the damage percent. A character only fills in five hooks: left click, Q, E, F and the ultimate on X. That kept fifteen very different kits manageable. Vader force-pushes and throws his saber, Iron Man fires a steerable beam and homing missiles, and the King fights through summoned troops instead of his own fists.\n\nUltimates charge from damage dealt rather than over time, so the player who is pressing the fight gets theirs first. Weight is a single stat per character, so heavy fighters like Omni-Man are harder to launch, and light ones like Madeline fly further." },
-      { type: "image", src: "images/omni-duel/hulkbuster.jpg", caption: "Iron Man's ultimate: the Hulkbuster, at double size with bigger missiles." },
+      { type: "subheading", text: "One Fighter Script" },
+      { type: "text", text: "Every character extends one Fighter class that handles movement, double jumps, flight, grabs, hitstun, knockback and the damage percent. A character only fills in five hooks: left click (basic attack), Q E and F (3 abilities), and the ultimate keybinded to X. This design kept the kits manageable, as I just had to make a child class of fighter for each new kit.\n\nUltimates charge from damage dealt rather than over time, so players who are active in the fight get rewarded. Weight is a single stat per character, so heavy fighters like Omni-Man are both slower and harder to launch, and light ones like Madeline fly further and deal less damage at a time." },
+      { type: "image", src: "images/omni-duel/hulkbuster.jpg", caption: "Iron Man pops his ultimate, a shapeshifter ultimate" },
       { type: "subheading", text: "Playing Online" },
-      { type: "text", text: "The host's game is the server. Players type in the host's lobby code, and the game punches through both players' routers with noray, falling back to a relay when a network won't allow a direct link. Each player's machine simulates their own fighter, so movement feels instant, while the host decides knockouts, stocks and the winner. Late joiners ask the host for everyone's names, colors and picks, so the lobby stays in sync." },
-      { type: "image", src: "images/omni-duel/lobby.jpg", caption: "The lobby: pick a character, chat, and ready up. Up to 8 players." },
+      { type: "text", text: "One player hosts the server. Players type in their code and both players are connected through noray, falling back to a relay when the direct link is not allowed by a network. Each player's screens show their own player, then send it to the server, so whatever happens on their screen happens to them, and lag doesn't ruin the experience too bad and movement feels instant. " },
+      { type: "image", src: "images/omni-duel/lobby.jpg", caption: "The lobby, where the player can pick a character they have created" },
       { type: "subheading", text: "Maps and Voting" },
-      { type: "text", text: "Before each match, everyone votes on a map with a 15 second timer. Maps follow the same drop-in rule as characters: a folder with a map file and a scene, and it shows up in the vote. Each map sets its own blast zone, the line past which a launched player is knocked out." },
-      { type: "image", src: "images/omni-duel/map-vote.jpg", caption: "The map vote." }
+      { type: "text", text: "Players will vote on a map before each game begins with a timer. They all are easily added to the game through a folder, and each are fragmented in blender into pieces to make them destructible. The UI is obviously not complete, as right now this isn't public and is just for playtesting purposes." },
+      { type: "image", src: "images/omni-duel/map-vote.jpg", caption: "Map voting screen" },
+      { type: "subheading", text: "The Future of Omni Duel" },
+      { type: "text", text: "I am in love with what this project stands for. The future would actually be quite doable for this project, and I am not opposed to coming back to it at some point. The idea for this game would be to have a character creator, and allow players to share their characters (model, abilities, audios) through the steam workshop. The lobbies would be online, and before each round players would download all other players characters, afterwards uninstalling them. Building a character would have a set amount of tokens you could spend on features such as damage and speed, so that you can't just create an overpowered character. Content filters and the sort would be applied to ensure a safe environment. The idea being a game where players have true creative freedom to make whatever they want." }
     ]
   }
 ];
