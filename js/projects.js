@@ -152,7 +152,7 @@ window.PROJECTS = [
       { type: "list", items: [
         "Incorporated a 2D trading-card battler with a 3D tabletop environment.",
         "Created and applied advanced AI with toggleable difficulty which played intelligently and flexibly against the player.",
-        "Invented an entirely new trading card game, with unique art, audio, and never seen before gameplay with over 100 cards."
+        "Invented an entirely new trading card game, with unique art, audio, and never seen before gameplay with over 60 cards."
       ] },
       { type: "image", src: "images/cavity/table.jpg" },
       { type: "heading", text: "Achievements" },
