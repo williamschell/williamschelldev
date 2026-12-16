@@ -120,6 +120,7 @@
 
   const META = [
     ["summary", "Card summary: ", "optional, one line for the card"],
+    ["genre", "Genre: ", "optional, e.g. Multiplayer Horror"],
     ["teamSize", "Team Size: ", "e.g. Solo"],
     ["roles", "Roles: ", "e.g. Game Design, Programming"],
     ["engine", "Engine: ", "e.g. Godot 4"],

@@ -24,7 +24,7 @@
 
    OPTIONAL CARD LINES — leave any of these out and that line isn't shown:
      summary, teamSize, roles, dates
-   OPTIONAL PAGE LINES: engine ("Engine: ..."), tech ("Built with: ...")
+   OPTIONAL PAGE LINES: genre ("Genre: ..."), engine ("Engine: ..."), tech ("Built with: ...")
 
    PROJECT PAGE BLOCKS — stacked top to bottom on the project's page:
      { type: "heading",    text: "Section title" }
@@ -75,6 +75,60 @@ window.SITE = {
 };
 
 window.PROJECTS = [
+  {
+    slug: "Exposed",
+    title: "Exposed",
+    summary: "Online 4v1 Multiplayer Horror",
+    teamSize: "Team of 4",
+    roles: "Lead Programmer",
+    dates: "September - December 2026",
+    cover: "images/exposed/cover.jpg",
+    hoverCover: "images/exposed/hover.jpg",
+    engine: "Unity 6",
+    tech: "C#, HLSL, Mirror, FizzySteamworks",
+    genre: "Asymmetrical Multiplayer Horror (4 vs 1)",
+    links: [],
+    blocks: [
+      { type: "list", items: [
+        "Built the online multiplayer for a 5-player horror game, from Steam lobbies and character select to synced rounds and win screens.",
+        "Programmed the alien: climbing walls and ceilings, knocking humans out, carrying them off and cocooning them.",
+        "Created the alien's ultrasound vision, a custom shader plus a 10,000-ray scan triggered by the player's own voice.",
+        "Wrote proximity voice chat, with a distorted voice for the alien and alerts that give away loud humans."
+      ] },
+      { type: "video", src: "images/exposed/trailer.mp4", poster: "images/exposed/cover-wide.jpg", caption: "1-minute trailer" },
+      { type: "heading", text: "Overview" },
+      { type: "text", text: "Four humans are stuck in an abandoned mall with an alien, and all five are real players. The humans win by filling a proof meter with photos, video and audio of the alien. The alien wins by having every human cocooned at the same time.\n\nEach human has their own job. The Investigator takes photos, the Influencer records on their phone, Dave records audio and throws bottles as a distraction, and the Security Guard lights the way with a flashlight." },
+      { type: "gallery", images: ["images/exposed/lobby.jpg", "images/exposed/alien-intro.jpg"] },
+      { type: "subheading", text: "The Team" },
+      { type: "list", items: [
+        "William Schell (me), Lead Programmer: multiplayer, alien, voice chat, ultrasound and round flow",
+        "Ryan Frank, Gameplay Programmer: human movement, cameras and recording",
+        "Logan Joyce, 3D Artist: Dave, Investigator and Security Guard models and rigs, animation, stores and UI design",
+        "Travis Hylton, 3D Artist: the mall, store props and the Influencer model",
+        "Ethan Moore and Yoel Abraham: soundtrack",
+        "Special thanks to Zach Duer"
+      ] },
+      { type: "heading", text: "Design Process" },
+      { type: "subheading", text: "Losing Had to Be a Process" },
+      { type: "text", text: "Problem: in the first version, the alien won as soon as every human was on the floor at once. A knockout lasts 30 seconds, so a few quick hits could end the round.\n\nWhat changed: I split the attack into three steps. The alien knocks a human out, picks up their ragdoll, then cocoons them on a wall or floor. Teammates can cut a cocooned player free by holding F for 6 seconds, and letting go early resets the bar. The alien now only wins when everyone is cocooned at the same time.\n\nResult: going down is no longer the end of your round. The alien has to spend time carrying people, and the humans have a reason to go back for each other." },
+      { type: "gallery", images: ["images/exposed/ragdoll.jpg", "images/exposed/carry.jpg"] },
+      { type: "subheading", text: "Seeing With Sound" },
+      { type: "text", text: "Problem: the mall is pitch black for the humans, and I wanted the alien to experience it in a completely different way. My first ultrasound shader sent out a pulse every 2.5 seconds on its own. The alien got that information for free, without ever making a choice.\n\nWhat changed: I tied the scan to the alien's microphone. Talking sends out a pulse, up to once every 4 seconds. Each pulse fires 10,000 rays and leaves a dot wherever one lands, with humans marked in red. The dots are a snapshot, so a human who runs leaves a ghost behind where they used to be.\n\nResult: the alien has to make noise to see far, and nearby humans can hear it coming." },
+      { type: "image", src: "images/exposed/ultrasound.jpg", caption: "The alien's view. Humans show up red, and the icons mark where noise was heard." },
+      { type: "gallery", images: ["images/exposed/scan.jpg", "images/exposed/ceiling.jpg"] },
+      { type: "subheading", text: "Noise Is a Risk for Everyone" },
+      { type: "text", text: "I wrote the proximity chat so that voices come from each character and fade with distance. The alien's voice is pitched down, distorted and echoes through the building.\n\nThen I connected it to the hunt. Talking too loudly, sprinting, jumping, taking a photo or smashing a bottle puts an icon on the alien's screen where the noise happened. The humans need to talk and take photos to win, but both can give them away. It also makes Dave's bottles useful, because he can make noise somewhere he isn't." },
+      { type: "subheading", text: "An Alien That Moves Like One" },
+      { type: "text", text: "The alien started on the same kind of controller as a normal first-person character, which assumes that down is always down. To let it climb, I rebuilt its movement on a physics body that looks for nearby surfaces, then turns to match whichever one it is on.\n\nSprinting flattens the alien into a puddle of goop that is fast and low to the ground. It can't sprint while carrying someone, which gives the other humans a chance to catch up." },
+      { type: "gallery", images: ["images/exposed/goop.jpg", "images/exposed/alien.jpg"] },
+      { type: "subheading", text: "Getting Five Players Into One Game" },
+      { type: "text", text: "Networking took the most attempts. I went from a basic Mirror lobby, through a fight with relay servers (my commit message that day was \"1 million hours of cruel relay torture\"), to finding games over a local network, and finally to Steam lobbies through FizzySteamworks. I kept a local mode as well, so the game can be tested without Steam.\n\nThe hardest bug to understand was grabbing. Ragdolls are simulated separately on each player's machine, so a body could be in one place on the alien's screen and somewhere else on the server. Grabs that looked perfect would fail. Now the alien's own game decides who they are aiming at, and the server only checks that the grab is allowed and within reach." },
+      { type: "heading", text: "Final Thoughts" },
+      { type: "text", text: "The biggest lesson from Exposed was that in a multiplayer game, what is on my screen is only one version of what happened. Every feature needed an answer to who decides, and who needs to know.\n\nMy favorite systems are the ones that connect. Voice chat started as a way to talk, and ended up driving the alien's vision and the humans' biggest risk.\n\nNext, I would add a proper lobby browser, since joining currently drops you into the first open game it finds, and keep balancing how quickly the proof meter fills against how quickly the alien can cocoon." },
+      { type: "heading", text: "Full Gameplay Video" },
+      { type: "video", src: "images/exposed/showcase.mp4", poster: "images/exposed/lobby.jpg", caption: "Full showcase, from both the human and alien side" }
+    ]
+  },
   {
     slug: "Bullet Ant",
     title: "Bullet Ant",

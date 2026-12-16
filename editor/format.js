@@ -10,7 +10,7 @@
   const RESERVED = ["software", "art", "music", "resume"];
   const BLOCK_TYPES = ["heading", "subheading", "text", "list", "image", "gallery", "video", "embed"];
   // Project fields are always written in this order; unknown fields go just before links.
-  const PROJECT_ORDER = ["slug", "title", "summary", "teamSize", "roles", "dates", "cover", "hoverCover",
+  const PROJECT_ORDER = ["slug", "title", "summary", "genre", "teamSize", "roles", "dates", "cover", "hoverCover",
     "engine", "tech", "hidden", "links", "blocks"];
   // Art and music entries are written in this order.
   const ITEM_ORDER = ["title", "type", "src", "cover", "caption", "date", "hidden"];

@@ -122,6 +122,7 @@
     const prev = projects[(i - 1 + projects.length) % projects.length];
     const next = projects[(i + 1) % projects.length];
     const meta = [
+      p.genre && `Genre: ${esc(p.genre)}`,
       p.teamSize && `Team Size: ${esc(p.teamSize)}`,
       p.roles && `Roles: ${esc(p.roles)}`,
       p.engine && `Engine: ${esc(p.engine)}`,
