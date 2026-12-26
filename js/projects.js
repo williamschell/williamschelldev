@@ -556,7 +556,7 @@ window.SOFTWARE = [
         "Made it safe to host publicly with no server or password: the editor can only change a draft in your own browser, and publishing needs a GitHub login.",
         "Kept the original site renderer, so the preview is exactly what visitors will see, at desktop, tablet and phone widths.",
         "Wrote a file writer that turns the edited data back into readable code in the same style as the hand-written file.",
-        "[Add a result: how much faster editing your portfolio got, or how many pages you've edited with it.]"
+        "Using this new editor I created, I was able to edit my portfolio in a matter of moments. Since, I have fully redone my resume in about two hours, which previously would have taken days."
       ] },
       { type: "heading", text: "Overview" },
       { type: "text", text: "This website has no build step and no database: every project lives in one JavaScript file. That kept the site simple to host, but editing meant hunting through a long file of code for the right sentence.\n\nThe Portfolio Editor puts that file on the left and the real site on the right, showing your draft as you type. Click any text on the page and type over it like a Word doc, move or delete sections, add images and videos, and start new projects from a template. When it's ready, one button hands the finished file to GitHub to publish." },
@@ -586,8 +586,7 @@ window.SOFTWARE = [
         "Generated a new blob every day entirely in the browser, identical for every player, with no server involved.",
         "Built a drawing studio with textured brushes, flood fill, an eraser and undo/redo.",
         "Ran public galleries on Supabase, secured entirely by database rules rather than client code.",
-        "Kept the first load under 200 KB with plain JavaScript and no build step.",
-        "[Add a result: number of players, drawings posted or longest streak.]"
+        "Kept the first load under 200 KB with plain JavaScript and no build step."
       ] },
       { type: "heading", text: "Overview" },
       { type: "text", text: "Splotchle is a daily drawing challenge. Everyone gets the same weird blob each day. Draw whatever you see in it, post it to the public gallery, and like what other people came up with. Free play offers endless new blobs, and those drawings can be shared in their own Unlimiteds gallery." },
@@ -617,8 +616,7 @@ window.SOFTWARE = [
       { type: "list", items: [
         "Generated a daily prompt, genre and word limit from the date alone, so every writer gets the same challenge, even offline.",
         "Made writing, autosaving drafts and streaks work without a connection.",
-        "Ran a public story gallery with likes on Supabase.",
-        "[Add a result: number of writers or stories posted.]"
+        "Ran a public story gallery with likes on Supabase."
       ] },
       { type: "heading", text: "Overview" },
       { type: "text", text: "Novle is a daily short story challenge. Everyone gets the same prompt, genre and word limit each day. Write a story, post it to the public gallery, and like the ones other people wrote. Practice mode is there for writing outside the daily challenge." },
@@ -653,9 +651,7 @@ window.SOFTWARE = [
       { type: "subheading", text: "Comparing Scores That Don't Compare" },
       { type: "text", text: "Every game scores differently: Wordle counts guesses, the Mini counts seconds, Krillion awards points and Enclose Horse gives a percentage. For the overall board, finishing any game earns 50 points, and how well you did adds up to 50 more. Games with a fixed scale are scored on it, and the rest are scored against the best result on the board. Your day is the total, so finishing more games matters, and one lucky Wordle can't win the day." },
       { type: "subheading", text: "Local First, Then Accounts" },
-      { type: "text", text: "Streakle works in the browser with no account at all. But clearing browsing data would wipe a player's whole history, so I added accounts with just a username and password, which suits a game shared between friends. Signing in merges what's in the browser into the account, and every device keeps a copy." },
-      { type: "subheading", text: "A Notepad Look" },
-      { type: "text", text: "[Why the notepad style, and how sticky notes and index cards map to the app's actions.]" }
+      { type: "text", text: "Streakle works in the browser with no account at all. But clearing browsing data would wipe a player's whole history, so I added accounts with just a username and password, which suits a game shared between friends. Signing in merges what's in the browser into the account, and every device keeps a copy." }
     ]
   },
   {
@@ -676,12 +672,7 @@ window.SOFTWARE = [
         "I have used this website to shape my universe where many of my games take place. It has been used by a few writer friends of mine to plan out their books as well."
       ] },
       { type: "heading", text: "Overview" },
-      { type: "text", text: "Worldbuilder is a tool for building a fictional universe. Lay it out on a 3D map, with star systems, free worlds, binary pairs and stations that you can drag into place. Alongside the map, a codex keeps track of its peoples, factions, characters, religions, languages, technology, animals and plants." },
-      { type: "heading", text: "Design Process" },
-      { type: "subheading", text: "The Map" },
-      { type: "text", text: "[Why a 3D map, and how you kept it easy to place and move things in 3D.]" },
-      { type: "subheading", text: "The Codex" },
-      { type: "text", text: "[How the codex is organized, and how entries connect to places on the map.]" }
+      { type: "text", text: "Worldbuilder is a tool for building a fictional universe. Lay it out on a 3D map, with star systems, free worlds, binary pairs and stations that you can drag into place. Alongside the map, a codex keeps track of its peoples, factions, characters, religions, languages, technology, animals and plants." }
     ]
   },
   {
